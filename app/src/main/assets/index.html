@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0d0a06">
 <title>Mesa Viva — RPG de mesa e ambientação</title>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
@@ -221,12 +222,91 @@ body.proj #selCard{display:none!important}
 .namebox input{width:230px;text-align:center;font-size:18px}
 button:disabled{opacity:.45;cursor:not-allowed}
 .drawer.wide{width:min(460px,96vw)}
-@media(max-width:640px){
-  .token{width:72px;margin:-44px 0 0 -36px}.token .ring{width:62px;height:62px}
-  #actionbar button{font-size:15px;padding:12px 14px}
-  #selCard{bottom:92px;width:224px}
-  #topbar .title{font-size:17px}#sceneName{display:none}
-}
+/* ================= v0.4 tela / responsivo ================= */
+:root{--u:1;--token:76px;--bar-h:76px}
+#app{background:#000}
+#stage{margin:auto;box-shadow:0 0 0 1px rgba(232,199,102,.25),0 0 60px rgba(0,0,0,.9)}
+body.aspect-lock #stage{border-radius:6px}
+#topbar{padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left))}
+#topbar .title{font-size:calc(20px*var(--u))}
+#topbar button{min-width:44px;min-height:44px;font-size:calc(15px*var(--u))}
+.badge{font-size:calc(13px*var(--u))}
+.token{width:calc(var(--token)*1.22);margin:0;transform:translate(-50%,-58%)}
+.token .ring{width:var(--token);height:var(--token)}
+.token .plate{max-width:calc(var(--token)*1.3);font-size:calc(13px*var(--u))}
+.token .hpbar{width:calc(var(--token)*.95)}
+.token.shake{animation:shake2 .45s}
+@keyframes shake2{20%{margin-left:-7px}40%{margin-left:6px}60%{margin-left:-4px}80%{margin-left:3px}}
+#actionbar{bottom:calc(12px + env(safe-area-inset-bottom));max-width:calc(100% - 16px)}
+#actionbar button{font-size:calc(16px*var(--u));padding:calc(12px*var(--u)) calc(17px*var(--u));min-height:52px}
+#selCard{font-size:calc(15px*var(--u));bottom:calc(var(--bar-h) + 22px)}
+#scClose{position:absolute;top:8px;right:8px;width:40px;height:40px;min-height:40px;border-radius:50%;padding:0;z-index:2}
+.drawer{font-size:calc(16px*var(--u));padding:18px calc(18px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) 18px}
+.drawer h2{font-size:calc(23px*var(--u))}
+.drawer .close{width:44px;height:44px}
+button{min-height:44px}
+input,select,textarea{min-height:46px}
+#toast{bottom:calc(var(--bar-h) + 26px)}
+/* configurações de tela */
+.disp-row{margin:14px 0}
+.disp-row .val{color:var(--gold);font-weight:bold}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.seg button{flex:1 1 auto;padding:11px 8px;font-size:15px}
+input[type=range]{padding:0;accent-color:var(--gold);height:44px}
+.disp-check{display:flex;align-items:center;gap:12px;font-size:16px;text-transform:none;letter-spacing:0;color:var(--parch);margin:14px 0;cursor:pointer}
+.disp-check input{width:26px;height:26px;min-height:26px;accent-color:var(--gold)}
+#dispInfo{font-size:14px;opacity:.85;line-height:1.5;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+/* celular em pé */
+body.vp-phone-portrait #home{gap:12px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));justify-content:flex-start}
+body.vp-phone-portrait #home .die-hero{width:62px;height:62px;margin-top:6px}
+body.vp-phone-portrait #home h1{font-size:44px}
+body.vp-phone-portrait .steps{flex-direction:column;width:100%}
+body.vp-phone-portrait .step{max-width:none;flex:none}
+body.vp-phone-portrait .modes{flex-direction:column;width:100%}
+body.vp-phone-portrait .modes button{width:100%}
+body.vp-phone-portrait #btnDemo{width:100%}
+body.vp-phone-portrait .roombox{width:100%}
+body.vp-phone-portrait .roombox input{flex:1;width:auto}
+body.vp-phone-portrait .namebox{width:100%}
+body.vp-phone-portrait .namebox input{flex:1;width:auto}
+body.vp-phone-portrait #topbar .title{display:none}
+body.vp-phone-portrait #sceneName{display:none}
+body.vp-phone-portrait #topbar{gap:6px}
+body.vp-phone-portrait #actionbar{left:8px;right:8px;transform:none;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:8px;bottom:calc(8px + env(safe-area-inset-bottom))}
+body.vp-phone-portrait #actionbar button{padding:9px 4px;font-size:15px;min-height:54px}
+body.vp-phone-portrait #actionbar button .ic{display:block;margin:0;font-size:20px;line-height:1.1}
+body.vp-phone-portrait #selCard{left:8px;right:8px;width:auto;bottom:calc(var(--bar-h) + 16px);max-height:44dvh}
+body.vp-phone-portrait .drawer,body.vp-phone-portrait .drawer.wide{width:100dvw;border-left:none}
+body.vp-phone-portrait .form2{grid-template-columns:1fr 1fr}
+body.vp-phone-portrait .dice-grid{grid-template-columns:repeat(4,1fr);gap:7px}
+body.vp-phone-portrait .dice-grid svg{width:42px;height:42px}
+body.vp-phone-portrait #tutorial .steps{flex-direction:column}
+body.vp-phone-portrait #banner{width:calc(100% - 24px);padding:13px 16px}
+body.vp-phone-portrait #targetHint{top:calc(58px + env(safe-area-inset-top));width:calc(100% - 20px);text-align:center;font-size:15px}
+/* celular deitado / telas baixas */
+body.vp-phone-land #home{gap:9px;padding:12px;justify-content:flex-start}
+body.vp-phone-land #home .die-hero{display:none}
+body.vp-phone-land #home h1{font-size:38px}
+body.vp-phone-land .step{padding:9px 12px}
+body.vp-phone-land .modes button{padding:11px 18px;min-width:140px}
+body.vp-phone-land #topbar{padding-top:calc(4px + env(safe-area-inset-top))}
+body.vp-phone-land #topbar .title{font-size:16px}
+body.vp-phone-land #topbar button{min-height:38px;padding:5px 11px}
+body.vp-phone-land #actionbar{bottom:calc(7px + env(safe-area-inset-bottom));padding:6px;gap:6px}
+body.vp-phone-land #actionbar button{padding:8px 13px;min-height:44px;font-size:15px}
+body.vp-phone-land #selCard{left:8px;width:258px;max-height:calc(100dvh - var(--bar-h) - 74px)}
+body.vp-phone-land .drawer{width:min(430px,72vw)}
+body.vp-phone-land #bigDie{width:min(210px,52dvh);height:min(210px,52dvh)}
+/* tablet */
+body.vp-tablet #selCard{width:300px}
+body.vp-tablet .drawer{width:min(420px,88vw)}
+/* desktop / projetor grande */
+body.vp-desktop #actionbar button,body.vp-wide #actionbar button{min-height:56px}
+body.proj #topbar{opacity:.28;transition:opacity .3s}
+body.proj #topbar:hover,body.proj #topbar:focus-within{opacity:1}
+body.proj .token .plate{font-size:calc(15px*var(--u))}
+body.hide-names .token .plate,body.hide-names .token .owner-tag,body.hide-names .token .hpbar{display:none}
+@media(max-width:420px){.form2{grid-template-columns:1fr 1fr;gap:0 8px}.scene-grid{grid-template-columns:1fr 1fr;gap:8px}}
 </style>
 </head>
 <body>
@@ -267,6 +347,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <span id="sceneName"></span>
       <span class="badge" id="roomBadge"></span>
       <span class="sp"></span>
+      <button id="btnDisplay" title="Tela e resolução">🖥️</button>
       <button id="btnSound" title="Som">🔊</button>
       <button id="btnHelp" title="Como jogar">?</button>
       <button id="btnHome">Sair</button>
@@ -359,6 +440,39 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <div id="initList"></div>
     <button class="big-roll" id="btnNextTurn">▶ Próximo turno</button>
     <button class="big-roll danger" id="btnEndCombat">Encerrar combate</button>
+  </div>
+
+  <!-- Tela / resolução -->
+  <div class="drawer" id="drawerDisplay">
+    <button class="close" data-close>✕</button>
+    <h2>🖥️ Tela e resolução</h2>
+    <p class="hint">Ajuste para celular, computador ou projetor. Fica salvo neste aparelho — cada tela pode ter o seu ajuste.</p>
+    <div id="dispInfo"></div>
+    <div class="disp-row"><label>Formato do mapa</label>
+      <div class="seg" id="segAspect">
+        <button data-aspect="auto">Preencher</button>
+        <button data-aspect="16:9">16:9 projetor</button>
+        <button data-aspect="4:3">4:3</button>
+        <button data-aspect="21:9">Ultrawide</button>
+      </div></div>
+    <div class="disp-row"><label>Escala da interface · <span class="val" id="uiScaleVal"></span></label>
+      <input type="range" id="rngUi" min="80" max="145" step="5"></div>
+    <div class="disp-row"><label>Tamanho dos personagens · <span class="val" id="tokenVal"></span></label>
+      <input type="range" id="rngToken" min="44" max="130" step="2"></div>
+    <div class="disp-row"><label>Tamanho da grade · <span class="val" id="gridVal"></span></label>
+      <input type="range" id="rngGrid" min="34" max="130" step="2"></div>
+    <label class="disp-check"><input type="checkbox" id="chkGrid"> Mostrar grade do mapa</label>
+    <label class="disp-check"><input type="checkbox" id="chkNames" checked> Mostrar nome e vida nos personagens</label>
+    <div class="disp-row"><label>Qualidade do desenho (resolução)</label>
+      <div class="seg" id="segQuality">
+        <button data-q="1">Leve</button>
+        <button data-q="1.5">Normal</button>
+        <button data-q="2">Alta</button>
+        <button data-q="3">Máxima</button>
+      </div></div>
+    <button class="big-roll primary" id="btnFullscreen">⛶ Tela cheia</button>
+    <button class="big-roll" id="btnDispReset">↺ Voltar ao automático</button>
+    <p class="hint" style="margin-top:12px">Dica projetor: formato 16:9 (ou 4:3 se for projetor antigo) + tela cheia. Dica celular: deixe em “Preencher” e vire deitado para o mapa ficar maior.</p>
   </div>
 
   <!-- Mesa / registro -->
@@ -962,7 +1076,7 @@ function drawScene(c,W,H,scene,thumb){
   c.fillStyle='#8a5a2e';c.beginPath();c.arc(wx,wy,9*u/3,0,7);c.fill();
  }
  // grade sutil + vinheta + luz
- if(!thumb){const gs=Math.max(46,Math.min(W,H)/11);
+ if(!thumb&&DISPLAY.grid){const gs=DISPLAY.gridSize||Math.max(46,Math.min(W,H)/11);
   c.strokeStyle='rgba(255,246,220,.10)';c.lineWidth=1.4;
   for(let x=gs;x<W;x+=gs){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
   for(let y=gs;y<H;y+=gs){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}}
@@ -970,6 +1084,72 @@ function drawScene(c,W,H,scene,thumb){
  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.52)');
  c.fillStyle=v;c.fillRect(0,0,W,H);
 }
+
+
+/* ================= tela / resolução (v0.4) ================= */
+const DISPLAY_DEFAULT={aspect:'auto',ui:0,token:0,grid:true,gridSize:0,names:true,quality:2};
+let DISPLAY={...DISPLAY_DEFAULT};
+try{Object.assign(DISPLAY,JSON.parse(localStorage.getItem('mesaviva-display')||'{}'))}catch(e){}
+function saveDisplay(){try{localStorage.setItem('mesaviva-display',JSON.stringify(DISPLAY))}catch(e){}}
+function viewportClass(w,h){
+ if(w<=640&&h>w)return'vp-phone-portrait';
+ if(h<=520&&w>h)return'vp-phone-land';
+ if(w<=1080)return'vp-tablet';
+ if(w/h>=2.05)return'vp-wide';
+ return'vp-desktop'}
+function autoUi(w,h,cls){return cls==='vp-phone-portrait'?0.96:cls==='vp-phone-land'?0.92:
+ cls==='vp-tablet'?1:w>=1900?1.18:w>=1500?1.08:1}
+function autoToken(w,h,cls){const base=Math.min(w,h);
+ return Math.round(clamp(base*(cls==='vp-phone-portrait'?.17:cls==='vp-phone-land'?.19:.14),52,104))}
+function applyDisplay(redraw=true){
+ const w=window.innerWidth,h=window.innerHeight,cls=viewportClass(w,h);
+ document.body.classList.remove('vp-phone-portrait','vp-phone-land','vp-tablet','vp-desktop','vp-wide');
+ document.body.classList.add(cls);
+ document.body.classList.toggle('hide-names',!DISPLAY.names);
+ const ui=DISPLAY.ui||autoUi(w,h,cls);
+ const token=DISPLAY.token||autoToken(w,h,cls);
+ document.documentElement.style.setProperty('--u',ui);
+ document.documentElement.style.setProperty('--token',token+'px');
+ // palco: preencher ou travar proporção (letterbox p/ projetor)
+ const stage=$('#stage');let sw=w,sh=h;
+ const ratios={'16:9':16/9,'4:3':4/3,'21:9':21/9};
+ if(ratios[DISPLAY.aspect]){const r=ratios[DISPLAY.aspect];
+  if(w/h>r){sh=h;sw=Math.floor(h*r)}else{sw=w;sh=Math.floor(w/r)}}
+ document.body.classList.toggle('aspect-lock',!!ratios[DISPLAY.aspect]);
+ stage.style.width=sw+'px';stage.style.height=sh+'px';
+ stage.style.left=Math.floor((w-sw)/2)+'px';stage.style.top=Math.floor((h-sh)/2)+'px';
+ stage.style.right='auto';stage.style.bottom='auto';
+ // altura real da barra de ações (p/ cartão e avisos não sobreporem)
+ requestAnimationFrame(()=>{const bar=$('#actionbar');
+  const bh=(bar&&getComputedStyle(bar).display!=='none')?bar.offsetHeight:0;
+  document.documentElement.style.setProperty('--bar-h',bh+'px')});
+ syncDisplayUI(w,h,cls,ui,token,sw,sh);
+ if(redraw&&$('#app').style.display!=='none'&&typeof renderStaticMap==='function')renderStaticMap();
+ return{cls,w,h,ui,token,stageW:sw,stageH:sh}}
+function syncDisplayUI(w,h,cls,ui,token,sw,sh){
+ const info=$('#dispInfo');if(!info)return;
+ const nomes={'vp-phone-portrait':'Celular em pé','vp-phone-land':'Celular deitado',
+  'vp-tablet':'Tablet / tela média','vp-desktop':'Computador','vp-wide':'Ultrawide / projetor largo'};
+ info.innerHTML=`<b>${nomes[cls]||cls}</b> · tela ${w}×${h} · mapa ${sw}×${sh}`+
+  `<br>Interface ${Math.round(ui*100)}% · personagem ${token}px`+
+  (DISPLAY.aspect!=='auto'?` · formato ${DISPLAY.aspect}`:' · preenchendo a tela');
+ $$('#segAspect button').forEach(b=>b.classList.toggle('on',b.dataset.aspect===DISPLAY.aspect));
+ $$('#segQuality button').forEach(b=>b.classList.toggle('on',+b.dataset.q===+DISPLAY.quality));
+ const ru=$('#rngUi'),rt=$('#rngToken'),rg=$('#rngGrid');
+ if(ru&&document.activeElement!==ru)ru.value=Math.round(ui*100);
+ if(rt&&document.activeElement!==rt)rt.value=token;
+ if(rg&&document.activeElement!==rg)rg.value=DISPLAY.gridSize||Math.round(clamp(Math.min(sw,sh)/11,46,110));
+ $('#uiScaleVal').textContent=Math.round(ui*100)+'%'+(DISPLAY.ui?'':' (automático)');
+ $('#tokenVal').textContent=token+'px'+(DISPLAY.token?'':' (automático)');
+ $('#gridVal').textContent=(DISPLAY.gridSize||'automática')+(DISPLAY.gridSize?'px':'');
+ $('#chkGrid').checked=!!DISPLAY.grid;$('#chkNames').checked=!!DISPLAY.names;
+ document.body.classList.toggle('hide-names',!DISPLAY.names)}
+function toggleFullscreen(){
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ else if(document.documentElement.requestFullscreen)
+  document.documentElement.requestFullscreen().catch(()=>toast('Tela cheia não permitida neste aparelho.'));
+ else toast('Tela cheia não suportada aqui — use o app do projetor.')}
+document.addEventListener('fullscreenchange',()=>setTimeout(()=>applyDisplay(),150));
 
 /* ================= estado ================= */
 let state=demoState(), role='master', roomCode='', selectedId=null, targeting=false;
@@ -1036,7 +1216,7 @@ const sfx={
 const canvas=$('#mapCanvas'),ctx=canvas.getContext('2d');
 let staticMap=null,animT=0;
 function renderStaticMap(){const r=$('#stage').getBoundingClientRect();
- const dpr=Math.min(2,window.devicePixelRatio||1);
+ const dpr=Math.min(DISPLAY.quality||2,window.devicePixelRatio||1);
  canvas.width=r.width*dpr;canvas.height=r.height*dpr;
  staticMap=document.createElement('canvas');staticMap.width=canvas.width;staticMap.height=canvas.height;
  const c=staticMap.getContext('2d');c.scale(dpr,dpr);
@@ -1044,7 +1224,7 @@ function renderStaticMap(){const r=$('#stage').getBoundingClientRect();
  $('#sceneName').textContent=SCENE_LABEL[state.scene]||''}
 function drawFrame(ts){requestAnimationFrame(drawFrame);
  if(!staticMap||$('#app').style.display==='none')return;
- const r=$('#stage').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+ const r=$('#stage').getBoundingClientRect(),dpr=Math.min(DISPLAY.quality||2,window.devicePixelRatio||1);
  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(staticMap,0,0);
  ctx.setTransform(dpr,0,0,dpr,0,0);animT=ts/1000;
  // chamas/vaga-lumes tremulando
@@ -1065,7 +1245,8 @@ function drawFrame(ts){requestAnimationFrame(drawFrame);
     ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20,y-6,x+42,y);ctx.stroke()}}}
 requestAnimationFrame(drawFrame);
 let resizeT=null;
-window.addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(renderStaticMap,160)});
+window.addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>applyDisplay(),120)});
+window.addEventListener('orientationchange',()=>setTimeout(()=>applyDisplay(),250));
 
 /* ================= tokens ================= */
 function hpClass(t){const p=t.hp/t.maxhp;return p>.5?'':p>.25?'mid':'low'}
@@ -1123,7 +1304,7 @@ function renderSelCard(){
  card.style.display='block';
  const mine=canControl(t);
  const canClaim=role==='player'&&!t.ownerId&&!myCharacter();
- card.innerHTML=`<div class="head"><div class="port">${portrait(t.cls)}</div>
+ card.innerHTML=`<button id="scClose" title="Fechar">✕</button><div class="head"><div class="port">${portrait(t.cls)}</div>
   <div><h3>${esc(t.name)}</h3><div class="meta">${kindLabel(t)} · ${CLASS_LABEL[t.cls]||''} · ${esc(t.race)} · nível ${t.level}<br>
   🛡️ CA ${t.ca} · 🏃 ${t.speed} m<br>${ownerLabel(t)}</div></div></div>
   <div class="hpbar"><div class="hpfill" style="width:${clamp(t.hp/t.maxhp*100,0,100)}%"></div></div>
@@ -1138,6 +1319,7 @@ function renderSelCard(){
   ${mine?'<button id="scRest">🌙 Descanso</button>':''}</div>
   ${mine?`<div class="row"><button id="scMinus">− PV</button><button id="scPlus">+ PV</button>
    <button id="scRemove" class="danger">Remover</button></div>`:''}`;
+ $('#scClose').onclick=()=>{selectedId=null;renderTokens()};
  card.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>startAbility(t.id,b.dataset.use));
  const claim=$('#scClaim');if(claim)claim.onclick=()=>claimCharacter(t);
  $('#scSheet').onclick=()=>openSheet(t.id);
@@ -1786,7 +1968,7 @@ function enter(mode,code){
  normalizeState(state);
  if(params.get('scene'))state.scene=params.get('scene');
  if(role==='player'){const mine=myCharacter();if(mine)selectedId=mine.id}
- renderStaticMap();buildPanels();renderTokens();connectRoom();updateActionBar();
+ applyDisplay(false);renderStaticMap();buildPanels();renderTokens();connectRoom();updateActionBar();requestAnimationFrame(()=>applyDisplay(false));
  if(role==='projector')banner('📽️ Projetor pronto',
    roomCode?`Sala ${roomCode} — aguardando o mestre`:'Demonstração',2600);
  if(!localStorage.getItem('mesaviva3-tutorial')&&role!=='projector')
@@ -1860,6 +2042,18 @@ $('#pdfInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)ret
  $('#pdfBox').innerHTML=`<p class="hint">📖 ${esc(f.name)}</p>
   <iframe src="${URL.createObjectURL(f)}" style="width:100%;height:52vh;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>`;
  logMsg('PDF aberto na mesa: '+f.name)});
+$('#btnDisplay').onclick=()=>{applyDisplay(false);openDrawer('drawerDisplay')};
+$$('#segAspect button').forEach(b=>b.onclick=()=>{DISPLAY.aspect=b.dataset.aspect;saveDisplay();applyDisplay()});
+$$('#segQuality button').forEach(b=>b.onclick=()=>{DISPLAY.quality=+b.dataset.q;saveDisplay();applyDisplay()});
+$('#rngUi').addEventListener('input',e=>{DISPLAY.ui=+e.target.value/100;saveDisplay();applyDisplay(false)});
+$('#rngToken').addEventListener('input',e=>{DISPLAY.token=+e.target.value;saveDisplay();applyDisplay(false)});
+$('#rngGrid').addEventListener('input',e=>{DISPLAY.gridSize=+e.target.value;DISPLAY.grid=true;saveDisplay();applyDisplay()});
+$('#chkGrid').addEventListener('change',e=>{DISPLAY.grid=e.target.checked;saveDisplay();applyDisplay()});
+$('#chkNames').addEventListener('change',e=>{DISPLAY.names=e.target.checked;saveDisplay();applyDisplay(false)});
+$('#btnFullscreen').onclick=toggleFullscreen;
+$('#btnDispReset').onclick=()=>{DISPLAY={...DISPLAY_DEFAULT};saveDisplay();applyDisplay();toast('Tela de volta ao automático.')};
+document.addEventListener('keydown',e=>{
+ if(e.key==='f'||e.key==='F'){if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))toggleFullscreen()}});
 $('#btnSound').onclick=()=>{soundOn=!soundOn;$('#btnSound').textContent=soundOn?'🔊':'🔇';
  toast(soundOn?'Som ligado':'Som desligado')};
 $('#btnHelp').onclick=()=>$('#tutorial').classList.add('show');
@@ -1885,7 +2079,8 @@ else if(params.get('mode')==='projector'){
  document.querySelector('[data-mode="projector"]').classList.add('primary')}
 
 /* ganchos de teste (console) */
-window.MV={rollDie,dieSVG,portrait,drawScene,demoState,parseDamage,rollDamage,validDamage,
+applyDisplay(false);
+window.MV={DISPLAY,applyDisplay,viewportClass,rollDie,dieSVG,portrait,drawScene,demoState,parseDamage,rollDamage,validDamage,
  rangeMeters,distMeters,normalizeState,normalizeToken,canControl,myCharacter,
  get state(){return state},get role(){return role},get myId(){return myId},
  setRoleForTest(r,name){role=r;if(name)myName=name;updateActionBar();renderTokens()},

@@ -33,6 +33,19 @@ personagem dele já vem selecionado. Um personagem por jogador na sala.
   si. Usos/slots são consumidos e voltam no **descanso longo**
   (que também restaura os PV).
 
+## Tela e resolução (v0.4)
+Botão **🖥️** no topo abre os ajustes de tela, salvos por aparelho:
+- **Formato do mapa**: preencher a tela, **16:9** (projetor), **4:3**
+  (projetor antigo) ou **21:9 ultrawide** — com barras pretas, sem distorcer.
+- **Escala da interface** (80–145%), **tamanho dos personagens** e
+  **tamanho da grade** (mostrar/ocultar), nome/vida nos tokens.
+- **Qualidade do desenho** (resolução de renderização) e **tela cheia**
+  (botão ou tecla F).
+- Layout automático por aparelho: celular em pé (barra de ações em grade
+  3×2, cartão do personagem como folha inferior, gavetas em tela cheia),
+  celular deitado, tablet, computador e ultrawide. Botões com alvo de
+  toque de pelo menos 44px e respeito às áreas seguras (notch).
+
 ## Como jogar (3 passos)
 1. **Crie a sala** — digite seu nome e um código de 5 letras; o mesmo
    código liga projetor, mestre e jogadores. Sem sala, o botão
