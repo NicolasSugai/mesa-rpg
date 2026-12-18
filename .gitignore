@@ -1,0 +1,4 @@
+build-manual/
+*.apk
+*.idsig
+debug.keystore

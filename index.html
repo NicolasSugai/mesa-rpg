@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mesa Viva — RPG de mesa e ambientação</title>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#14100c;color:#f3e9d2;overflow:hidden}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid #8a6d3b;background:linear-gradient(#3a2c18,#241a0e);color:#f3e9d2;border-radius:10px;padding:9px 13px}
+button:hover{border-color:#d4af37}button.primary{background:linear-gradient(#8a5a16,#5d3a0a);border-color:#d4af37;font-weight:bold}
+input,select,textarea{background:#1e180f;color:#f3e9d2;border:1px solid #5d4a26;border-radius:8px;padding:8px;width:100%}
+#home{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,#3d2b12,#14100c 70%)}
+#home h1{font-size:clamp(38px,8vw,72px);margin:0;color:#e8c766;text-shadow:0 4px 24px #000;letter-spacing:2px}
+#home p{opacity:.85;max-width:560px;margin:0}.modes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.modes button{font-size:18px;padding:16px 22px}.roombox{display:flex;gap:8px}.roombox input{width:150px;text-align:center;text-transform:uppercase;letter-spacing:3px;font-size:18px}
+#app{display:none;height:100dvh;grid-template-columns:1fr 330px}#app.proj{grid-template-columns:1fr}
+#stage{position:relative;overflow:hidden}
+#map{position:absolute;inset:0;transition:background 1s}
+#grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.13) 1px,transparent 1px)}
+.token{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 35% 30%,#fff8,#0000 45%),var(--c,#7a4a16);border:3px solid #e8c766;box-shadow:0 8px 20px #000a;cursor:grab;transition:left .7s cubic-bezier(.3,1.4,.4,1),top .7s cubic-bezier(.3,1.4,.4,1);user-select:none;touch-action:none;z-index:5}
+.token .ic{font-size:28px;line-height:1}.token .nm{font-size:10px;font-weight:bold;text-shadow:0 1px 3px #000;max-width:60px;overflow:hidden;white-space:nowrap}
+.token .hpbar{width:48px;height:5px;background:#000a;border-radius:3px;overflow:hidden}.token .hpbar i{display:block;height:100%;background:#5fd35f}
+.token.sel{outline:3px solid #fff}.token.walk{animation:bob .35s infinite alternate}@keyframes bob{to{transform:translateY(-6px) rotate(-3deg)}}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.slash{position:absolute;font-size:90px;animation:slash .7s ease-out forwards}@keyframes slash{0%{transform:rotate(-60deg) scale(.4);opacity:0}30%{opacity:1}100%{transform:rotate(50deg) scale(1.5);opacity:0}}
+.projfx{position:absolute;font-size:44px;animation:fly 1s ease-in forwards}@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:.2}}
+.burst{position:absolute;font-size:80px;animation:burst 1.1s ease-out forwards}@keyframes burst{0%{transform:scale(.2);opacity:0}40%{opacity:1}100%{transform:scale(2.2);opacity:0}}
+#banner{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:9;background:#000a;border:1px solid #d4af37;border-radius:14px;padding:10px 22px;font-size:clamp(18px,3.4vw,34px);display:none;text-align:center}
+#side{background:#1c150d;border-left:1px solid #5d4a26;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+#app.proj #side{display:none}.card{background:#241a0f;border:1px solid #4a3820;border-radius:14px;padding:12px}
+.card h3{margin:0 0 10px;color:#e8c766;font-size:16px;letter-spacing:1px}
+.dice{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.dice button{font-size:17px;padding:12px 0}
+#rollout{text-align:center;min-height:86px}.die3d{display:inline-flex;width:76px;height:76px;align-items:center;justify-content:center;font-size:34px;font-weight:bold;
+ background:linear-gradient(145deg,#a33,#611);border:3px solid #e8c766;border-radius:16px;box-shadow:0 10px 24px #000;transform-style:preserve-3d}
+.rolling{animation:roll .9s cubic-bezier(.2,1.6,.4,1)}@keyframes roll{0%{transform:rotateX(0) rotateY(0) scale(.6)}50%{transform:rotateX(540deg) rotateY(360deg) scale(1.25)}100%{transform:rotateX(720deg) rotateY(720deg) scale(1)}}
+.row{display:flex;gap:7px}.row>*{flex:1}.small{font-size:12px;opacity:.75}.log{font-size:13px;max-height:150px;overflow:auto}
+.log div{border-bottom:1px solid #3a2c18;padding:4px 0}.char{border:1px solid #4a3820;border-radius:10px;padding:8px;margin:6px 0;cursor:pointer}.char.sel{border-color:#e8c766;background:#2e2110}
+label{font-size:12px;opacity:.8;display:block;margin-top:7px}iframe{width:100%;height:300px;border:0;border-radius:10px;background:#fff}
+#topbar{position:absolute;left:12px;bottom:12px;z-index:9;display:flex;gap:8px;align-items:center;background:#0009;padding:8px 12px;border-radius:12px;border:1px solid #5d4a26}
+@media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:52dvh 48dvh}#side{border-left:0;border-top:1px solid #5d4a26}}
+</style></head><body>
+
+<div id="home">
+ <div style="font-size:64px">🐉</div><h1>MESA VIVA</h1>
+ <p>RPG de mesa com ambientação: mapa no projetor, dados animados, personagens que se movem e todo mundo na mesma sala.</p>
+ <div class="roombox"><input id="room" maxlength="6" placeholder="SALA"><button onclick="newRoom()">🎲 Nova sala</button></div>
+ <div class="modes">
+  <button class="primary" onclick="enter('projector')">📽️ Projetor</button>
+  <button onclick="enter('master')">🧙 Mestre</button>
+  <button onclick="enter('player')">⚔️ Jogador</button>
+ </div>
+ <p class="small">Mesmo código de sala em todos os aparelhos. Projetor: tela cheia no Android/TV. Jogadores entram pelo celular.</p>
+</div>
+
+<div id="app">
+ <div id="stage">
+  <div id="map"></div><div id="grid"></div><div id="tokens"></div><div id="fog" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:6;transition:opacity .6s"></div><div id="fx"></div>
+  <div id="banner"></div>
+  <div id="topbar"><b id="roomLbl"></b><span id="conn" class="small">local</span>
+   <button onclick="fs()">⛶ Tela cheia</button><button onclick="location.reload()">Sair</button></div>
+ </div>
+ <aside id="side">
+  <div class="card"><h3>🎲 DADOS</h3><div class="dice" id="dice"></div>
+   <div class="row" style="margin-top:8px"><input id="qty" type="number" value="1" min="1" max="20" title="Quantidade">
+   <input id="mod" type="number" value="0" title="Modificador"><button onclick="rollCustom()">Rolar</button></div>
+   <div id="rollout"><span class="small">Escolha um dado…</span></div></div>
+
+  <div class="card"><h3>🗺️ AMBIENTAÇÃO</h3>
+   <select id="scene" onchange="setScene(this.value)">
+    <option value="tavern">🍺 Taverna</option><option value="forest">🌲 Floresta</option>
+    <option value="dungeon">🕸️ Masmorra</option><option value="castle">🏰 Castelo</option>
+    <option value="cave">🦇 Caverna</option><option value="volcano">🌋 Vulcão</option>
+    <option value="snow">❄️ Neve</option><option value="sea">🏴‍☠️ Navio / Mar</option></select>
+   <label>Tamanho da grade</label><input id="gridSize" type="range" min="36" max="120" value="64" oninput="setGrid(this.value)">
+   <div class="row" style="margin-top:8px"><button onclick="toggleSound()" id="sndBtn">🔊 Som ambiente</button>
+   <button onclick="weather()">🌧️ Chuva/efeito</button></div></div>
+
+  <div class="card"><h3>⚔️ PERSONAGENS (D&amp;D)</h3><div id="chars"></div>
+   <button class="primary" style="width:100%" onclick="toggleForm()">+ Novo personagem</button>
+   <div id="form" style="display:none">
+    <label>Nome</label><input id="f_nome" placeholder="Ex.: Kael">
+    <div class="row"><div><label>Classe</label><select id="f_classe"></select></div>
+    <div><label>Raça</label><select id="f_raca"></select></div></div>
+    <div class="row"><div><label>Ícone</label><select id="f_icone"></select></div>
+    <div><label>Cor</label><input id="f_cor" type="color" value="#7a4a16"></div></div>
+    <div class="row"><div><label>HP</label><input id="f_hp" type="number" value="20"></div>
+    <div><label>CA</label><input id="f_ca" type="number" value="14"></div>
+    <div><label>Nível</label><input id="f_nivel" type="number" value="1"></div></div>
+    <label>Atributos FOR DES CON INT SAB CAR</label><input id="f_attr" value="14 14 13 10 12 10">
+    <label>Arma principal</label><select id="f_arma"></select>
+    <button class="primary" style="width:100%;margin-top:10px" onclick="addChar()">Criar e colocar no mapa</button>
+   </div>
+   <div id="selBox" style="display:none;margin-top:10px">
+    <b id="selName"></b><div class="small" id="selInfo"></div>
+    <div class="row" style="margin-top:8px"><button onclick="hp(-1)">− HP</button><button onclick="hp(1)">+ HP</button>
+    <button onclick="attack()">⚔️ Atacar</button></div>
+    <div class="row" style="margin-top:7px"><button onclick="effect('🔥')">🔥 Fogo</button>
+    <button onclick="effect('✨')">✨ Magia</button><button onclick="effect('💚')">💚 Cura</button>
+    <button onclick="delChar()">🗑️</button></div>
+    <p class="small">Arraste o token no mapa para mover (animado para todos).</p>
+   </div></div>
+
+  <div class="card"><h3>⏱️ INICIATIVA / COMBATE</h3><div id="init"></div>
+   <div class="row"><button onclick="rollInit()">Rolar iniciativa</button><button onclick="nextTurn()">Próximo turno ▶</button></div>
+   <label>Condição no selecionado</label><div class="row">
+   <button onclick="cond('☠️ Envenenado')">☠️</button><button onclick="cond('💤 Caído')">💤</button>
+   <button onclick="cond('🔥 Pegando fogo')">🔥</button><button onclick="cond('🧊 Congelado')">🧊</button>
+   <button onclick="cond('')">Limpar</button></div></div>
+
+  <div class="card"><h3>🎛️ MESA</h3>
+   <div class="row"><button onclick="ping()">📍 Ping no mapa</button><button onclick="toggleFog()">🌫️ Névoa</button></div>
+   <label>Handout / recado pra tela</label><input id="handout" placeholder="Ex.: Vocês ouvem um rugido…">
+   <button style="width:100%;margin-top:7px" onclick="sendHandout()">Mostrar no projetor</button>
+   <label>Macros rápidas (selecionado)</label><div class="row">
+   <button onclick="macro('Ataque')">Ataque</button><button onclick="macro('Perícia')">Perícia</button>
+   <button onclick="macro('Resistência')">Resist.</button></div>
+   <label>Soundboard</label><div class="row">
+   <button onclick="sfx('porta')">🚪 Porta</button><button onclick="sfx('dragao')">🐉 Rugido</button>
+   <button onclick="sfx('ouro')">🪙 Ouro</button><button onclick="sfx('trovao')">⚡ Trovão</button></div></div>
+
+  <div class="card"><h3>📚 HISTÓRIA / LIVROS (PDF)</h3>
+   <input type="file" accept="application/pdf" onchange="openPdf(this)">
+   <div id="pdfBox"><p class="small">Suba o PDF da aventura ou do livro de regras para consultar sem sair da mesa.</p></div></div>
+
+  <div class="card"><h3>📜 REGISTRO DA MESA</h3><div class="log" id="log"></div></div>
+ </aside>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const CLASSES=['Guerreiro','Mago','Clérigo','Ladino','Bárbaro','Bardo','Druida','Paladino','Patrulheiro','Feiticeiro','Bruxo','Monge','NPC','Monstro'];
+const RACAS=['Humano','Elfo','Anão','Halfling','Meio-Orc','Tiefling','Draconato','Gnomo','Meio-Elfo','Outro'];
+const ICONS=['🧙','⚔️','🏹','🛡️','🐉','🧝','🧌','💀','🐺','🦉','🔥','👑'];
+const ARMAS=['Espada longa (1d8)','Machado (1d12)','Arco longo (1d8)','Adaga (1d4)','Cajado (1d6)','Maça (1d6)','Bola de fogo (8d6)','Raio (8d6)','Cura (1d8)'];
+const SCENES={tavern:'radial-gradient(ellipse at 50% 20%,#6b4423,#2a1a0c 75%)',forest:'linear-gradient(#173d22,#0b2413 60%,#1d3a1a)',
+dungeon:'radial-gradient(ellipse at 50% 40%,#3c3c46,#15151c 75%)',castle:'linear-gradient(#4a4a63,#23233a 70%)',
+cave:'radial-gradient(ellipse at 50% 30%,#3a2e4a,#120d1c 75%)',volcano:'radial-gradient(ellipse at 50% 85%,#a33a12,#2a0d05 70%)',
+snow:'linear-gradient(#bcd6e8,#6f8fae 70%)',sea:'linear-gradient(#1c5d7a,#0a2e42 70%)'};
+let mode='master',room='',client=null,sel=null,myName=localStorage.mv_name||'';
+let state=JSON.parse(localStorage.mv_state||'null')||{scene:'tavern',grid:64,chars:[
+ {id:'c1',nome:'Kael',classe:'Guerreiro',raca:'Humano',icone:'⚔️',cor:'#7a4a16',hp:24,hpMax:24,ca:16,nivel:3,attr:'16 13 15 10 12 11',arma:ARMAS[0],x:30,y:55},
+ {id:'c2',nome:'Lyra',classe:'Maga',raca:'Elfa',icone:'🧙',cor:'#4a2a7a',hp:16,hpMax:16,ca:13,nivel:3,attr:'8 14 12 17 13 12',arma:ARMAS[6],x:45,y:55},
+ {id:'c3',nome:'Goblin',classe:'Monstro',raca:'Outro',icone:'🧌',cor:'#2a5d2a',hp:7,hpMax:7,ca:15,nivel:1,attr:'8 14 10 10 8 8',arma:ARMAS[3],x:70,y:40}],log:[]};
+function save(){localStorage.mv_state=JSON.stringify(state)}
+function newRoom(){$('room').value=Math.random().toString(36).slice(2,7).toUpperCase()}
+function enter(m){mode=m;room=($('room').value.trim()||'MESA1').toUpperCase();
+ if(m==='player'&&!myName){myName=prompt('Seu nome na mesa:')||'Jogador';localStorage.mv_name=myName}
+ $('home').style.display='none';$('app').style.display='grid';
+ if(m==='projector')$('app').classList.add('proj');
+ $('roomLbl').textContent='Sala '+room+(m==='projector'?' · Projetor':m==='master'?' · Mestre':' · '+myName);
+ buildDice();fillSelects();render();connect();log('Entrou na sala '+room)}
+function connect(){try{client=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{connectTimeout:6000});
+ client.on('connect',()=>{client.subscribe('mesaviva/'+room);$('conn').textContent='online · tempo real';
+  pub({t:'hello',from:mode});if(mode==='master')pub({t:'state',state})});
+ client.on('message',(tp,msg)=>{let d;try{d=JSON.parse(msg)}catch(e){return}handle(d)});
+ client.on('error',()=>$('conn').textContent='local (sem rede)')}catch(e){$('conn').textContent='local'}}
+function pub(d){d.from=mode;if(client&&client.connected)client.publish('mesaviva/'+room,JSON.stringify(d))}
+function sync(){save();render();pub({t:'state',state})}
+function handle(d){if(d.from===mode&&mode!=='player')return;
+ if(d.t==='hello'&&mode==='master')pub({t:'state',state});
+ if(d.t==='state'){state=d.state;save();render()}
+ if(d.t==='roll')showRoll(d); if(d.t==='fx')doFx(d.kind,d.x,d.y);
+ if(d.t==='banner')banner(d.text)}
+function render(){$('map').style.background=SCENES[state.scene]||SCENES.tavern;$('scene').value=state.scene;
+ $('grid').style.backgroundSize=state.grid+'px '+state.grid+'px';$('gridSize').value=state.grid;
+ $('tokens').innerHTML=state.chars.map(c=>`<div class="token ${sel===c.id?'sel':''}" data-id="${c.id}"
+  style="left:${c.x}%;top:${c.y}%;--c:${c.cor}"><span class="ic">${c.icone}</span><span class="nm">${c.nome}</span>
+  <span class="hpbar"><i style="width:${Math.max(0,c.hp/c.hpMax*100)}%"></i></span></div>`).join('');
+ document.querySelectorAll('.token').forEach(el=>{el.addEventListener('pointerdown',dragStart);
+  el.addEventListener('click',()=>select(el.dataset.id))});
+ $('chars').innerHTML=state.chars.map(c=>`<div class="char ${sel===c.id?'sel':''}" onclick="select('${c.id}')">
+  ${c.icone} <b>${c.nome}</b> <span class="small">${c.raca} ${c.classe} nv.${c.nivel} · HP ${c.hp}/${c.hpMax} · CA ${c.ca}</span></div>`).join('');
+ $('log').innerHTML=(state.log||[]).slice(-30).reverse().map(l=>`<div>${l}</div>`).join('');
+ let c=cur();$('selBox').style.display=c?'block':'none';
+ if(c){$('selName').textContent=c.icone+' '+c.nome;
+  $('selInfo').textContent=`${c.raca} ${c.classe} nv.${c.nivel} · HP ${c.hp}/${c.hpMax} · CA ${c.ca} · ${c.arma} · Atributos ${c.attr}`}}
+function cur(){return state.chars.find(c=>c.id===sel)}
+function select(id){sel=id;render()}
+function dragStart(e){if(mode==='projector')return;let el=e.currentTarget,c=state.chars.find(x=>x.id===el.dataset.id);
+ select(c.id);el.classList.add('walk');let st=$('stage').getBoundingClientRect();
+ let move=ev=>{c.x=Math.min(97,Math.max(3,(ev.clientX-st.left)/st.width*100));
+  c.y=Math.min(95,Math.max(6,(ev.clientY-st.top)/st.height*100));
+  el.style.left=c.x+'%';el.style.top=c.y+'%'};
+ let up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);
+  el.classList.remove('walk');sync();log(c.nome+' moveu-se pelo mapa')};
+ addEventListener('pointermove',move);addEventListener('pointerup',up)}
+function buildDice(){$('dice').innerHTML=[4,6,8,10,12,20,100].map(d=>
+ `<button onclick="roll(${d})">d${d}</button>`).join('')+'<button onclick="roll(20,true)">🎯 Vant.</button>'}
+function rollDie(s){return 1+Math.floor(Math.random()*s)}
+function roll(sides,adv){let q=+$('qty').value||1,m=+$('mod').value||0,rolls=[];
+ if(adv){rolls=[rollDie(20),rollDie(20)]}else for(let i=0;i<q;i++)rolls.push(rollDie(sides));
+ let total=(adv?Math.max(...rolls):rolls.reduce((a,b)=>a+b,0))+m;
+ let d={t:'roll',who:mode==='player'?myName:(cur()?cur().nome:'Mestre'),sides,rolls,mod:m,total,adv:!!adv};
+ showRoll(d);pub(d);log(`${d.who} rolou ${adv?'vantagem ':q+'d'+sides}: [${rolls.join(', ')}]${m?' '+(m>0?'+':'')+m:''} = <b>${total}</b>`);sync()}
+function rollCustom(){roll(20)}
+function showRoll(d){let crit=d.sides===20&&d.rolls.includes(20),fail=d.sides===20&&d.rolls.length===1&&d.rolls[0]===1;
+ $('rollout').innerHTML=`<div class="die3d rolling">${d.total}</div>
+  <div class="small">${d.who} · ${d.adv?'vantagem':'d'+d.sides} [${d.rolls.join(', ')}]${d.mod?' mod '+d.mod:''}</div>
+  ${crit?'<b style="color:#ffd94a">CRÍTICO! ⭐</b>':fail?'<b style="color:#ff7a6b">Falha crítica…</b>':''}`;
+ banner(`${d.who} rolou ${d.total}${crit?' ⭐ CRÍTICO!':''}`);diceSound()}
+function banner(t){let b=$('banner');b.textContent=t;b.style.display='block';
+ clearTimeout(b._t);b._t=setTimeout(()=>b.style.display='none',3200)}
+function fillSelects(){$('f_classe').innerHTML=CLASSES.map(x=>`<option>${x}</option>`).join('');
+ $('f_raca').innerHTML=RACAS.map(x=>`<option>${x}</option>`).join('');
+ $('f_icone').innerHTML=ICONS.map(x=>`<option>${x}</option>`).join('');
+ $('f_arma').innerHTML=ARMAS.map(x=>`<option>${x}</option>`).join('')}
+function toggleForm(){$('form').style.display=$('form').style.display==='none'?'block':'none'}
+function addChar(){let nome=$('f_nome').value.trim();if(!nome)return alert('Dê um nome ao personagem');
+ let hp=+$('f_hp').value||10;
+ state.chars.push({id:'c'+Date.now(),nome,classe:$('f_classe').value,raca:$('f_raca').value,
+ icone:$('f_icone').value,cor:$('f_cor').value,hp,hpMax:hp,ca:+$('f_ca').value||10,
+ nivel:+$('f_nivel').value||1,attr:$('f_attr').value,arma:$('f_arma').value,
+ x:20+Math.random()*55,y:35+Math.random()*35});
+ toggleForm();log(nome+' entrou na aventura');sync()}
+function hp(d){let c=cur();if(!c)return;c.hp=Math.min(c.hpMax,Math.max(0,c.hp+d));
+ if(c.hp===0)banner(c.nome+' caiu! 💀');sync()}
+function delChar(){let c=cur();if(!c||!confirm('Remover '+c.nome+'?'))return;
+ state.chars=state.chars.filter(x=>x.id!==c.id);sel=null;sync()}
+function attack(){let c=cur();if(!c)return;doFx('slash',c.x,c.y);pub({t:'fx',kind:'slash',x:c.x,y:c.y});
+ let m=c.arma.match(/\((\d+)d(\d+)\)/);if(m){$('qty').value=m[1];roll(+m[2])}
+ log(c.nome+' ataca com '+c.arma)}
+function effect(ic){let c=cur();if(!c)return;doFx(ic,c.x,c.y);pub({t:'fx',kind:ic,x:c.x,y:c.y})}
+function doFx(kind,x,y){let f=document.createElement('div');
+ f.className=kind==='slash'?'slash':'burst';f.textContent=kind==='slash'?'⚔️':kind;
+ f.style.left='calc('+x+'% - 40px)';f.style.top='calc('+y+'% - 40px)';
+ $('fx').appendChild(f);setTimeout(()=>f.remove(),1200);fxSound()}
+function weather(){for(let i=0;i<40;i++){let s=document.createElement('div');s.className='projfx';
+ s.textContent='💧';s.style.left=Math.random()*100+'%';s.style.top='-5%';
+ s.style.setProperty('--dx','-60px');s.style.setProperty('--dy','110vh');
+ $('fx').appendChild(s);setTimeout(()=>s.remove(),1100)}}
+function setScene(v){state.scene=v;banner('Nova cena: '+$('scene').selectedOptions[0].text);sync()}
+function setGrid(v){state.grid=+v;render();save()}
+function openPdf(inp){let f=inp.files[0];if(!f)return;
+ $('pdfBox').innerHTML='<iframe src="'+URL.createObjectURL(f)+'"></iframe><p class="small">'+f.name+'</p>'}
+function log(t){state.log=state.log||[];state.log.push(new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · '+t);save();render()}
+function fs(){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
+/* sons gerados, sem arquivo */
+let AC=null,sndOn=false,ambTimer=null;
+function ac(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();return AC}
+function tone(f,t=.15,type='sine',g=.08){try{let a=ac(),o=a.createOscillator(),v=a.createGain();
+ o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,a.currentTime);
+ v.gain.exponentialRampToValueAtTime(.001,a.currentTime+t);o.connect(v).connect(a.destination);
+ o.start();o.stop(a.currentTime+t)}catch(e){}}
+function diceSound(){[0,90,180,300].forEach((d,i)=>setTimeout(()=>tone(180+Math.random()*220,.06,'square',.04),d))}
+function fxSound(){tone(660,.25,'triangle',.07);setTimeout(()=>tone(990,.3,'triangle',.05),90)}
+function toggleSound(){sndOn=!sndOn;$('sndBtn').textContent=sndOn?'🔇 Parar som':'🔊 Som ambiente';
+ if(sndOn){let notes=[196,220,262,294,330,392];
+  ambTimer=setInterval(()=>tone(notes[Math.floor(Math.random()*notes.length)],1.6,'triangle',.035),1400)}
+ else clearInterval(ambTimer)}
+
+state.init=state.init||[];state.turn=state.turn||0;state.fog=state.fog||false;
+function renderInit(){let el=$('init');if(!el)return;
+ el.innerHTML=state.init.length?state.init.map((i,x)=>`<div class="char ${x===state.turn%state.init.length?'sel':''}">${x===state.turn%state.init.length?'▶ ':''}<b>${i.nome}</b> <span class="small">iniciativa ${i.v}</span></div>`).join(''):'<p class="small">Sem combate. Role a iniciativa.</p>';
+ $('fog').style.opacity=state.fog?.55:0}
+function rollInit(){state.init=state.chars.map(c=>{let des=+((c.attr||'10 10').split(/\s+/)[1]||10);
+ let m=Math.floor((des-10)/2);return{nome:c.nome,v:rollDie(20)+m}}).sort((a,b)=>b.v-a.v);
+ state.turn=0;log('Iniciativa: '+state.init.map(i=>i.nome+' '+i.v).join(' · '));banner('⚔️ Combate! Vez de '+state.init[0].nome);sync()}
+function nextTurn(){if(!state.init.length)return;state.turn++;
+ let i=state.init[state.turn%state.init.length];banner('▶ Vez de '+i.nome);
+ pub({t:'banner',text:'▶ Vez de '+i.nome});log('Turno de '+i.nome);sync()}
+function cond(t){let c=cur();if(!c)return;c.cond=t;log(c.nome+(t?' está '+t:' sem condição'));sync()}
+function ping(){let c=cur(),x=c?c.x:50,y=c?c.y:50;doFx('📍',x,y);pub({t:'fx',kind:'📍',x,y})}
+function toggleFog(){state.fog=!state.fog;sync()}
+function sendHandout(){let t=$('handout').value.trim();if(!t)return;banner(t);pub({t:'banner',text:t});log('Handout: '+t);sync()}
+function macro(kind){let c=cur();let nome=c?c.nome:(mode==='player'?myName:'Mestre');
+ $('qty').value=1;$('mod').value=0;log(nome+' · '+kind);roll(20)}
+function sfx(k){let seq={porta:[90,70,55],dragao:[65,55,49,65],ouro:[1320,1760,2217],trovao:[55,49,41]}[k]||[440];
+ seq.forEach((f,i)=>setTimeout(()=>tone(f,.5,k==='ouro'?'sine':'sawtooth',.06),i*160));
+ banner({porta:'🚪 Uma porta range…',dragao:'🐉 Um rugido ecoa!',ouro:'🪙 Ouro!',trovao:'⚡ Trovão!'}[k])}
+const _render=render;render=function(){_render();renderInit();
+ document.querySelectorAll('.token').forEach(el=>{let c=state.chars.find(x=>x.id===el.dataset.id);
+  if(c&&c.cond)el.title=c.cond})};
+const q=new URLSearchParams(location.search);
+if(q.get('room'))$('room').value=q.get('room').toUpperCase();
+if(q.get('mode'))enter(q.get('mode'));
+</script></body></html>
