@@ -4,6 +4,8 @@ App web + APK Android (projetor) para jogar RPG de mesa de verdade:
 mapa projetado, dados animados, ficha D&D de cada jogador e combate que
 rola ataque, anima o efeito e desconta o dano sozinho.
 
+> **Projeto e design:** veja [PROJETO.md](PROJETO.md) — conceito celular-controle + projetor-mesa, mesas/histórias persistentes, papéis, ficha D&D e prompt pronto para o StitchAI.
+
 ## Papéis na mesa (v0.3)
 - **👑 Mestre** — cria e controla **monstros e NPCs**, troca o cenário,
   rola a iniciativa e avança os turnos. Pode editar qualquer ficha e
