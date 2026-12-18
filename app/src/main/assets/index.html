@@ -198,6 +198,29 @@ body.proj #selCard{display:none!important}
 #tutorial h2{color:var(--gold);margin:0 0 16px;font-size:29px}
 #tutorial .steps{margin-bottom:18px}
 #tutorial .step{text-align:left}
+/* v0.3 ficha / habilidades / permissões */
+.token.mine .ring{box-shadow:0 0 0 3px #58c472,0 0 22px 4px rgba(88,196,114,.65),0 10px 22px rgba(0,0,0,.65)}
+.token .owner-tag{display:block;font-size:11px;opacity:.92;margin-top:2px;text-shadow:0 1px 4px #000}
+#selCard{width:292px;max-height:calc(100dvh - 190px);overflow-y:auto}
+.ability-btn{width:100%;text-align:left;margin-top:7px;padding:10px 12px}
+.ability-btn b{color:var(--gold)}
+.ability-btn small{display:block;opacity:.86;margin-top:2px;line-height:1.35}
+.ability-btn:disabled{opacity:.45;cursor:not-allowed}
+.owner-note{margin-top:9px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(232,199,102,.08);font-size:14px;line-height:1.4}
+.attr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.attr-box{border:1px solid #4a3a1c;border-radius:14px;padding:8px;text-align:center;background:rgba(255,255,255,.03)}
+.attr-box label{margin:0 0 4px}
+.attr-box input{text-align:center;padding:7px}
+.attr-box .mod{font-size:19px;font-weight:bold;color:var(--gold);margin-top:3px}
+.ability-card{border:1px solid var(--line);border-radius:16px;padding:12px;margin:12px 0;background:rgba(255,255,255,.03)}
+.ability-card h3{margin:0;color:var(--gold);font-size:19px}
+.ability-card .use-row{display:flex;gap:8px;margin-top:10px}
+.ability-card .use-row button{flex:1}
+.presence-item{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid rgba(107,83,34,.35);font-size:15px}
+.namebox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.namebox input{width:230px;text-align:center;font-size:18px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.drawer.wide{width:min(460px,96vw)}
 @media(max-width:640px){
   .token{width:72px;margin:-44px 0 0 -36px}.token .ring{width:62px;height:62px}
   #actionbar button{font-size:15px;padding:12px 14px}
@@ -216,8 +239,10 @@ body.proj #selCard{display:none!important}
   <div class="steps">
     <div class="step"><b><span class="n">1</span>Crie a sala</b><span>Um código de 5 letras liga o projetor, o mestre e os jogadores.</span></div>
     <div class="step"><b><span class="n">2</span>Projete o mapa</b><span>No projetor Android, abra como <b>Projetor</b> e digite o mesmo código.</span></div>
-    <div class="step"><b><span class="n">3</span>Jogue</b><span>Arraste os personagens, role os dados e ataque — a tela reage na hora.</span></div>
+    <div class="step"><b><span class="n">3</span>Jogue</b><span>Cada jogador controla só o seu personagem; o mestre controla monstros e NPCs.</span></div>
   </div>
+  <div class="namebox"><label for="myNameInput" style="margin:0">Seu nome</label>
+    <input id="myNameInput" maxlength="24" placeholder="Ex.: Nicolas" autocomplete="name"></div>
   <button id="btnDemo" class="primary">▶ Jogar agora (demonstração)</button>
   <div class="roombox">
     <input id="roomInput" maxlength="5" placeholder="CÓDIGO" autocomplete="off">
@@ -225,8 +250,8 @@ body.proj #selCard{display:none!important}
   </div>
   <div class="modes">
     <button data-mode="projector">📽️ Projetor<small>tela grande, só mostra a mesa</small></button>
-    <button data-mode="master" class="primary">👑 Mestre<small>controla cena, dados e combate</small></button>
-    <button data-mode="player">🧙 Jogador<small>entra na sala e joga junto</small></button>
+    <button data-mode="master" class="primary">👑 Mestre<small>cria e controla monstros, NPCs e a cena</small></button>
+    <button data-mode="player">🧙 Jogador<small>cria sua ficha e controla só seu personagem</small></button>
   </div>
   <p class="home-note">Sem internet? A demonstração funciona 100% neste aparelho. Com internet, o mesmo código sincroniza todos os aparelhos em tempo real, sem conta e sem custo.</p>
 </div>
@@ -250,8 +275,8 @@ body.proj #selCard{display:none!important}
     <div id="selCard"></div>
     <div id="actionbar">
       <button id="abDice" class="primary"><span class="ic">🎲</span>Dados</button>
-      <button id="abAttack"><span class="ic">⚔️</span>Atacar</button>
-      <button id="abAdd"><span class="ic">➕</span>Personagem</button>
+      <button id="abAttack"><span class="ic">⚔️</span>Ações</button>
+      <button id="abAdd"><span class="ic">🧙</span><span id="abAddLabel">Personagem</span></button>
       <button id="abScene"><span class="ic">🗺️</span>Cena</button>
       <button id="abInit"><span class="ic">⚡</span>Iniciativa</button>
       <button id="abLog"><span class="ic">📜</span>Mesa</button>
@@ -280,8 +305,8 @@ body.proj #selCard{display:none!important}
   <!-- Personagem -->
   <div class="drawer" id="drawerAdd">
     <button class="close" data-close>✕</button>
-    <h2>➕ Novo personagem</h2>
-    <p class="hint">Adição rápida de monstros ou crie um herói D&amp;D completo. Ele entra no mapa na hora — arraste para posicionar.</p>
+    <h2 id="addTitle">➕ Novo personagem</h2>
+    <p class="hint" id="addHint">Adição rápida de monstros ou crie um herói D&amp;D completo. Ele entra no mapa na hora — arraste para posicionar.</p>
     <div class="preset-grid" id="presetGrid"></div>
     <label>Nome</label><input id="fName" placeholder="Ex.: Kael, o Bravo">
     <div class="form2">
@@ -290,15 +315,31 @@ body.proj #selCard{display:none!important}
       <div><label>PV (vida)</label><input id="fHp" type="number" value="24" min="1"></div>
       <div><label>CA (armadura)</label><input id="fCa" type="number" value="15" min="1"></div>
       <div><label>Nível</label><input id="fLevel" type="number" value="3" min="1" max="20"></div>
-      <div><label>Lado</label><select id="fSide"><option value="hero">Herói</option><option value="enemy">Inimigo</option></select></div>
-      <div><label>Arma</label><input id="fWeapon" value="Espada longa"></div>
-      <div><label>Dano da arma</label><select id="fDmg">
-        <option value="4">1d4</option><option value="6">1d6</option><option value="8" selected>1d8</option>
-        <option value="10">1d10</option><option value="12">1d12</option></select></div>
-      <div><label>Bônus de ataque</label><input id="fAtk" type="number" value="5"></div>
-      <div><label>Bônus de dano</label><input id="fDmgMod" type="number" value="3"></div>
+      <div id="fKindWrap"><label>Tipo</label><select id="fKind">
+        <option value="monster">Monstro (mestre)</option><option value="npc">NPC (mestre)</option>
+        <option value="pc">Personagem liberado p/ jogador</option></select></div>
+      <div id="fSideWrap"><label>Lado</label><select id="fSide"><option value="hero">Herói / aliado</option><option value="enemy">Inimigo</option></select></div>
     </div>
+    <label style="margin-top:18px">Primeiro ataque, magia ou habilidade</label>
+    <div class="form2">
+      <div><label>Nome</label><input id="fAbName" value="Espada longa"></div>
+      <div><label>Tipo</label><select id="fAbType"><option value="ataque">Ataque</option>
+        <option value="magia">Magia / feitiço</option><option value="habilidade">Habilidade</option></select></div>
+      <div><label>Dano (ex.: 2d6+3)</label><input id="fAbDamage" value="1d8+3"></div>
+      <div><label>Bônus de ataque</label><input id="fAbAtk" type="number" value="5"></div>
+      <div><label>Alcance</label><input id="fAbRange" value="1,5 m"></div>
+      <div><label>Efeito</label><select id="fAbEffect"></select></div>
+      <div><label>Usos / slots (0 = livre)</label><input id="fAbUses" type="number" value="0" min="0"></div>
+    </div>
+    <label>Descrição</label><textarea id="fAbDesc" rows="2" placeholder="O que acontece quando usa?"></textarea>
+    <p class="hint" style="margin-top:10px">Depois de criar, a ficha abre para cadastrar mais ataques, magias e habilidades.</p>
     <button class="big-roll primary" id="btnAddChar">Adicionar ao mapa</button>
+  </div>
+
+  <!-- Ficha completa -->
+  <div class="drawer wide" id="drawerSheet">
+    <button class="close" data-close>✕</button>
+    <div id="sheetBox"></div>
   </div>
 
   <!-- Cena -->
@@ -328,6 +369,8 @@ body.proj #selCard{display:none!important}
     <label>História / livro em PDF (fica neste aparelho)</label>
     <input type="file" id="pdfInput" accept="application/pdf">
     <div id="pdfBox" style="margin-top:10px"></div>
+    <label style="margin-top:16px">Quem está na sala</label>
+    <div id="presenceList"><p class="hint">Demonstração local.</p></div>
     <label style="margin-top:16px">Aconteceu na mesa</label>
     <div id="logList"></div>
     <button class="big-roll" id="btnResetDemo">↺ Restaurar grupo de demonstração</button>
@@ -341,7 +384,7 @@ body.proj #selCard{display:none!important}
     <div class="steps">
       <div class="step"><b><span class="n">1</span>Arraste</b><span>Segure um personagem e arraste pelo mapa. Toque nele para ver vida, arma e ações.</span></div>
       <div class="step"><b><span class="n">2</span>Role os dados</b><span>Botão <b>🎲 Dados</b>: toque no dado e ele rola gigante na tela.</span></div>
-      <div class="step"><b><span class="n">3</span>Ataque</b><span>Selecione quem ataca, toque em <b>⚔️ Atacar</b> e depois no alvo. O dano sai da vida sozinho.</span></div>
+      <div class="step"><b><span class="n">3</span>Ataque ou magia</b><span>Toque no seu personagem, escolha um ataque/magia cadastrado e depois o alvo. D20 contra CA e dano saem sozinhos.</span></div>
     </div>
     <button id="btnTutorialOk" class="primary" style="font-size:20px;padding:15px 40px;border-radius:16px">Entendi, jogar!</button>
   </div>
@@ -370,21 +413,122 @@ const SCENES=[
  ['taverna','🍺 Taverna'],['masmorra','🏰 Masmorra'],['floresta','🌲 Floresta'],
  ['castelo','👑 Salão do Castelo'],['caverna','💎 Caverna'],['navio','⛵ Navio']];
 const SCENE_LABEL=Object.fromEntries(SCENES);
+const EFFECTS=[
+ ['corte','⚔️ Corte / arma branca','#ffffff'],['projetil','🏹 Projétil / flecha','#ffd76e'],
+ ['arcano','🔮 Arcano','#c99aff'],['fogo','🔥 Fogo','#ff8a2a'],['gelo','❄️ Gelo','#7ad0ff'],
+ ['raio','⚡ Raio','#ffe98a'],['sagrado','✨ Sagrado','#fff3c9'],['veneno','☠️ Veneno','#7fe08f'],
+ ['cura','💚 Cura','#58c472'],['sombra','🌑 Sombra','#9a7ad0']];
+const EFFECT_LABEL=Object.fromEntries(EFFECTS.map(e=>[e[0],e[1]]));
+const EFFECT_COLOR=Object.fromEntries(EFFECTS.map(e=>[e[0],e[2]]));
+const ABILITY_TYPE={ataque:'Ataque',magia:'Magia',habilidade:'Habilidade'};
+function ab(name,type,damage,atkBonus,range,effect,uses,desc){
+ return{id:uid(),name,type:type||'ataque',damage:damage||'',atkBonus:atkBonus??0,
+  range:range||'1,5 m',effect:effect||'corte',usesMax:uses||0,usesLeft:uses||0,desc:desc||''}}
+function parseDamage(txt){
+ const m=String(txt||'').trim().toLowerCase().replace(/\s+/g,'').match(/^(\d*)d(\d+)([+-]\d+)?$/);
+ if(m)return{qty:Math.max(1,+m[1]||1),sides:+m[2],mod:+(m[3]||0)};
+ const f=String(txt||'').trim().match(/^[+-]?\d+$/);
+ if(f)return{qty:0,sides:0,mod:+txt};
+ return null}
+function validDamage(txt){if(!String(txt||'').trim())return true;
+ const d=parseDamage(txt);return!!d&&(d.qty===0||[2,3,4,6,8,10,12,20,100].includes(d.sides))&&d.qty<=40}
+function rollDamage(txt,crit){
+ const d=parseDamage(txt);if(!d)return{total:0,rolls:[],label:'0'};
+ const qty=d.qty*(crit?2:1),rolls=[];
+ for(let i=0;i<qty;i++)rolls.push(rollDie(d.sides));
+ const total=Math.max(0,rolls.reduce((a,b)=>a+b,0)+d.mod);
+ return{total,rolls,label:(rolls.length?rolls.join('+'):'')+(d.mod?(d.mod>0?'+':'')+d.mod:'')+' = '+total}}
+function rangeMeters(txt){
+ const m=String(txt||'').toLowerCase().replace(',','.').match(/([\d.]+)/);
+ if(!m)return 1.5;let v=parseFloat(m[1]);
+ if(/km/.test(txt))v*=1000;return v}
+function distMeters(a,b){return Math.hypot((a.x-b.x)*0.18,(a.y-b.y)*0.12)}
+const ATTRS=[['for','FOR'],['des','DES'],['con','CON'],['int','INT'],['sab','SAB'],['car','CAR']];
+function attrMod(v){return Math.floor(((+v||10)-10)/2)}
+function signed(v){return(v>0?'+':'')+v}
 const PRESETS=[
- {name:'Goblin',cls:'goblin',race:'—',hp:7,ca:15,level:1,weapon:'Cimitarra',dmg:6,atk:4,dmgMod:2,side:'enemy',dex:2},
- {name:'Ogro',cls:'ogro',race:'—',hp:59,ca:11,level:2,weapon:'Clava enorme',dmg:10,atk:6,dmgMod:4,side:'enemy',dex:-1},
- {name:'Esqueleto',cls:'esqueleto',race:'—',hp:13,ca:13,level:1,weapon:'Espada enferrujada',dmg:6,atk:4,dmgMod:2,side:'enemy',dex:2},
- {name:'Lobo',cls:'lobo',race:'—',hp:11,ca:13,level:1,weapon:'Mordida',dmg:6,atk:4,dmgMod:2,side:'enemy',dex:2},
- {name:'Dragão jovem',cls:'dragao',race:'—',hp:105,ca:18,level:8,weapon:'Sopro de fogo',dmg:12,atk:9,dmgMod:5,side:'enemy',dex:0},
- {name:'Guarda da cidade',cls:'guerreiro',race:'Humano',hp:16,ca:16,level:2,weapon:'Lança',dmg:8,atk:4,dmgMod:2,side:'hero',dex:1}];
-function demoState(){return{scene:'taverna',round:0,turnIdx:-1,order:[],log:[],tokens:[
- {id:uid(),name:'Kael',cls:'guerreiro',race:'Humano',hp:32,maxhp:32,ca:17,level:3,weapon:'Espada longa',dmg:8,atk:6,dmgMod:4,dex:1,side:'hero',x:30,y:62},
- {id:uid(),name:'Lyra',cls:'mago',race:'Elfo',hp:18,maxhp:18,ca:13,level:3,weapon:'Míssil mágico',dmg:6,atk:6,dmgMod:3,dex:2,side:'hero',x:20,y:44},
- {id:uid(),name:'Finn',cls:'ladino',race:'Halfling',hp:21,maxhp:21,ca:15,level:3,weapon:'Adaga',dmg:4,atk:7,dmgMod:4,dex:4,side:'hero',x:40,y:76},
- {id:uid(),name:'Sera',cls:'clerigo',race:'Anão',hp:26,maxhp:26,ca:16,level:3,weapon:'Maça',dmg:8,atk:5,dmgMod:3,dex:0,side:'hero',x:17,y:72},
- {id:uid(),name:'Goblin',cls:'goblin',race:'—',hp:7,maxhp:7,ca:15,level:1,weapon:'Cimitarra',dmg:6,atk:4,dmgMod:2,dex:2,side:'enemy',x:72,y:40},
- {id:uid(),name:'Goblin arqueiro',cls:'goblin',race:'—',hp:7,maxhp:7,ca:14,level:1,weapon:'Arco curto',dmg:6,atk:4,dmgMod:2,dex:2,side:'enemy',x:84,y:58},
- {id:uid(),name:'Ogro',cls:'ogro',race:'—',hp:59,maxhp:59,ca:11,level:2,weapon:'Clava enorme',dmg:10,atk:6,dmgMod:4,dex:-1,side:'enemy',x:66,y:68}]}}
+ {name:'Goblin',cls:'goblin',race:'—',hp:7,ca:15,level:1,side:'enemy',kind:'monster',dex:2,
+  attrs:{for:8,des:14,con:10,int:10,sab:8,car:8},
+  abilities:[ab('Cimitarra','ataque','1d6+2',4,'1,5 m','corte',0,'Lâmina curta e rápida.'),
+             ab('Arco curto','ataque','1d6+2',4,'24 m','projetil',0,'Flecha de emboscada.')]},
+ {name:'Ogro',cls:'ogro',race:'—',hp:59,ca:11,level:2,side:'enemy',kind:'monster',dex:-1,
+  attrs:{for:19,des:8,con:16,int:5,sab:7,car:7},
+  abilities:[ab('Clava enorme','ataque','2d8+4',6,'1,5 m','corte',0,'Um tronco com pregos.'),
+             ab('Arremessar pedra','ataque','2d6+4',6,'18 m','projetil',0,'Pedra do tamanho de uma cabeça.')]},
+ {name:'Esqueleto',cls:'esqueleto',race:'—',hp:13,ca:13,level:1,side:'enemy',kind:'monster',dex:2,
+  attrs:{for:10,des:14,con:15,int:6,sab:8,car:5},
+  abilities:[ab('Espada enferrujada','ataque','1d6+2',4,'1,5 m','corte'),
+             ab('Arco curto','ataque','1d6+2',4,'24 m','projetil')]},
+ {name:'Lobo',cls:'lobo',race:'—',hp:11,ca:13,level:1,side:'enemy',kind:'monster',dex:2,
+  attrs:{for:12,des:15,con:12,int:3,sab:12,car:6},
+  abilities:[ab('Mordida','ataque','2d4+2',4,'1,5 m','corte',0,'Pode derrubar a presa (a critério do mestre).')]},
+ {name:'Dragão jovem',cls:'dragao',race:'—',hp:105,ca:18,level:8,side:'enemy',kind:'monster',dex:0,
+  attrs:{for:19,des:10,con:17,int:14,sab:11,car:15},
+  abilities:[ab('Mordida','ataque','2d10+4',7,'3 m','corte'),
+             ab('Sopro de fogo','magia','6d6',7,'9 m','fogo',2,'Cone de chamas. Recarrega a critério do mestre.'),
+             ab('Garras','ataque','2d6+4',7,'1,5 m','corte')]},
+ {name:'Guarda da cidade',cls:'guerreiro',race:'Humano',hp:16,ca:16,level:2,side:'hero',kind:'npc',dex:1,
+  attrs:{for:13,des:12,con:12,int:10,sab:11,car:10},
+  abilities:[ab('Lança','ataque','1d8+1',3,'1,5 m','corte'),ab('Besta leve','ataque','1d8+1',3,'24 m','projetil')]}];
+function baseToken(o){return Object.assign({id:uid(),name:'Sem nome',cls:'npc',race:'Humano',
+ hp:10,maxhp:10,ca:12,level:1,side:'hero',kind:'npc',ownerId:'mestre',ownerName:'Mestre',
+ dex:0,speed:9,attrs:{for:10,des:10,con:10,int:10,sab:10,car:10},abilities:[],notes:'',
+ x:50,y:55,updatedAt:Date.now()},o)}
+function demoState(){const st={scene:'taverna',round:0,turnIdx:-1,order:[],log:[],deletedIds:[],tokens:[
+ baseToken({name:'Kael',cls:'guerreiro',race:'Humano',hp:32,maxhp:32,ca:17,level:3,kind:'pc',dex:1,x:30,y:62,
+  attrs:{for:16,des:13,con:15,int:10,sab:12,car:11},
+  abilities:[ab('Espada longa','ataque','1d8+4',6,'1,5 m','corte',0,'Arma principal.'),
+             ab('Arco longo','ataque','1d8+1',4,'45 m','projetil'),
+             ab('Retomar fôlego','habilidade','1d10+3',0,'pessoal','cura',1,'Recupera PV (use em si mesmo).')]}),
+ baseToken({name:'Lyra',cls:'mago',race:'Elfo',hp:18,maxhp:18,ca:13,level:3,kind:'pc',dex:2,x:20,y:44,
+  attrs:{for:8,des:14,con:12,int:17,sab:13,car:10},
+  abilities:[ab('Míssil mágico','magia','3d4+3',6,'36 m','arcano',3,'Três dardos de força.'),
+             ab('Bola de fogo','magia','8d6',6,'45 m','fogo',1,'Explosão em área (alvo principal na mesa).'),
+             ab('Raio de gelo','magia','1d8',6,'18 m','gelo',0,'Truque: reduz o deslocamento do alvo.'),
+             ab('Cajado','ataque','1d6-1',1,'1,5 m','corte')]}),
+ baseToken({name:'Finn',cls:'ladino',race:'Halfling',hp:21,maxhp:21,ca:15,level:3,kind:'pc',dex:4,x:40,y:76,
+  attrs:{for:10,des:18,con:13,int:12,sab:11,car:14},
+  abilities:[ab('Adaga','ataque','1d4+4',7,'1,5 m','corte'),
+             ab('Arco curto','ataque','1d6+4',7,'24 m','projetil'),
+             ab('Ataque furtivo','habilidade','2d6+4',7,'1,5 m','sombra',0,'Quando tem vantagem ou aliado ao lado do alvo.')]}),
+ baseToken({name:'Sera',cls:'clerigo',race:'Anão',hp:26,maxhp:26,ca:16,level:3,kind:'pc',dex:0,x:17,y:72,
+  attrs:{for:14,des:10,con:15,int:11,sab:16,car:12},
+  abilities:[ab('Maça','ataque','1d6+2',5,'1,5 m','corte'),
+             ab('Chama sagrada','magia','1d8',6,'18 m','sagrado',0,'Luz que queima o alvo.'),
+             ab('Palavra curativa','magia','1d4+3',0,'18 m','cura',3,'Cura um aliado (ou a si).')]}),
+ baseToken({name:'Goblin',cls:'goblin',race:'—',hp:7,maxhp:7,ca:15,level:1,kind:'monster',side:'enemy',dex:2,x:72,y:40,
+  attrs:{for:8,des:14,con:10,int:10,sab:8,car:8},
+  abilities:[ab('Cimitarra','ataque','1d6+2',4,'1,5 m','corte'),ab('Arco curto','ataque','1d6+2',4,'24 m','projetil')]}),
+ baseToken({name:'Goblin arqueiro',cls:'goblin',race:'—',hp:7,maxhp:7,ca:14,level:1,kind:'monster',side:'enemy',dex:2,x:84,y:58,
+  attrs:{for:8,des:14,con:10,int:10,sab:8,car:8},
+  abilities:[ab('Arco curto','ataque','1d6+2',4,'24 m','projetil'),ab('Cimitarra','ataque','1d6+2',4,'1,5 m','corte')]}),
+ baseToken({name:'Ogro',cls:'ogro',race:'—',hp:59,maxhp:59,ca:11,level:2,kind:'monster',side:'enemy',dex:-1,x:66,y:68,
+  attrs:{for:19,des:8,con:16,int:5,sab:7,car:7},
+  abilities:[ab('Clava enorme','ataque','2d8+4',6,'1,5 m','corte'),ab('Arremessar pedra','ataque','2d6+4',6,'18 m','projetil')]})]};
+ st.tokens.forEach(t=>t.updatedAt=1);return st}
+function normalizeToken(t){
+ if(!t||typeof t!=='object')return t;
+ t.maxhp=t.maxhp||t.hp||10;t.hp=clamp(t.hp??t.maxhp,0,t.maxhp);
+ t.kind=t.kind||(t.side==='enemy'?'monster':'pc');
+ if(t.ownerId===undefined){t.ownerId='mestre';t.ownerName='Mestre'}
+ t.attrs=Object.assign({for:10,des:10,con:10,int:10,sab:10,car:10},t.attrs||{});
+ if(t.dex===undefined)t.dex=attrMod(t.attrs.des);
+ t.speed=t.speed||9;t.notes=t.notes||'';t.updatedAt=t.updatedAt||0;
+ if(!Array.isArray(t.abilities)||!t.abilities.length){
+  const magic=['mago','feiticeiro','bruxo','clerigo','druida'].includes(t.cls);
+  t.abilities=[ab(t.weapon||'Ataque',magic?'magia':'ataque',
+   '1d'+(t.dmg||6)+((t.dmgMod||0)?((t.dmgMod>0?'+':'')+t.dmgMod):''),
+   t.atk??4,magic?'18 m':'1,5 m',magic?'arcano':'corte',0,'')]}
+ t.abilities.forEach(a=>{a.id=a.id||uid();a.type=a.type||'ataque';a.atkBonus=a.atkBonus??0;
+  a.range=a.range||'1,5 m';a.effect=a.effect||'corte';a.usesMax=a.usesMax||0;
+  a.usesLeft=a.usesLeft??a.usesMax;a.desc=a.desc||'';a.damage=a.damage||''});
+ const first=t.abilities[0];
+ t.weapon=first.name;t.atk=first.atkBonus;
+ const pd=parseDamage(first.damage);t.dmg=pd&&pd.sides?pd.sides:6;t.dmgMod=pd?pd.mod:0;
+ return t}
+function normalizeState(st){if(!st)return st;st.tokens=(st.tokens||[]).map(normalizeToken);
+ st.log=st.log||[];st.order=st.order||[];st.deletedIds=st.deletedIds||[];
+ st.round=st.round||0;st.turnIdx=st.turnIdx??-1;st.scene=st.scene||'taverna';return st}
 
 /* ================= retratos ilustrados (SVG) ================= */
 function portrait(cls){
@@ -829,11 +973,32 @@ function drawScene(c,W,H,scene,thumb){
 
 /* ================= estado ================= */
 let state=demoState(), role='master', roomCode='', selectedId=null, targeting=false;
+let pendingAbility=null; // {attId, abilityId}
 let diceQty=1, diceMod=0, advantage=false, soundOn=true, mqttClient=null, lastSyncTs=0, gotRemoteState=false;
-const myId=uid();
-function saveLocal(){try{localStorage.setItem('mesaviva2',JSON.stringify(state))}catch(e){}}
-function loadLocal(){try{const s=JSON.parse(localStorage.getItem('mesaviva2'));if(s&&s.tokens&&s.tokens.length)state=s}catch(e){}}
+let presence={}, presenceTimer=null; const seenEvents=new Set();
+function stored(key,make){try{let v=localStorage.getItem(key);
+ if(!v&&make){v=make();localStorage.setItem(key,v)}return v||''}catch(e){return make?make():''}}
+const myId=stored('mesaviva3-player-id',()=>uid()+uid()); // identidade fixa deste aparelho/jogador
+let myName=stored('mesaviva3-player-name')||'';
+function saveLocal(){try{localStorage.setItem('mesaviva3',JSON.stringify(state))}catch(e){}}
+function loadLocal(){try{
+  let raw=localStorage.getItem('mesaviva3')||localStorage.getItem('mesaviva2');
+  const s=JSON.parse(raw);if(s&&s.tokens&&s.tokens.length)state=normalizeState(s)}catch(e){}}
 function tok(id){return state.tokens.find(t=>t.id===id)}
+function touch(t){if(t)t.updatedAt=Date.now()}
+function isMaster(){return role==='master'}
+function myCharacter(){return state.tokens.find(t=>t.ownerId===myId&&t.kind==='pc')}
+function canControl(t){if(!t||role==='projector')return false;
+ return isMaster()||t.ownerId===myId}
+function ownerLabel(t){if(!t.ownerId)return'✋ Liberado — um jogador pode assumir';
+ if(t.ownerId===myId)return'🟢 Seu personagem'+(myName?' ('+myName+')':'');
+ if(t.ownerId==='mestre')return t.kind==='monster'?'👑 Monstro do mestre':t.kind==='npc'?'👑 NPC do mestre':'👑 Controlado pelo mestre';
+ return'🧙 Jogador: '+(t.ownerName||'jogador')}
+function kindLabel(t){return t.kind==='monster'?'Monstro':t.kind==='npc'?'NPC':'Personagem'}
+function denyControl(t){toast(t?`🔒 ${t.name} é de ${t.ownerId==='mestre'?'o mestre':(t.ownerName||'outro jogador')} — você controla só o seu personagem.`:'🔒 Sem permissão.')}
+function actorName(){const mine=myCharacter();
+ if(role==='player')return mine?mine.name:(myName||'Jogador');
+ const sel=tok(selectedId);return sel?sel.name:(myName||'Mestre')}
 function logMsg(txt){state.log.unshift({t:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),txt});
  state.log=state.log.slice(0,80);renderLog()}
 function toast(txt){const el=$('#toast');el.textContent=txt;el.classList.add('show');
@@ -909,21 +1074,29 @@ function renderTokens(){
  const activeId=state.order[state.turnIdx];
  state.tokens.forEach(t=>{
   const el=document.createElement('div');
+  const isTarget=targeting&&pendingAbility&&t.hp>0&&
+   (pendingAbility.heal||t.id!==pendingAbility.attId);
   el.className='token'+(t.side==='enemy'?' enemy':'')+(t.id===selectedId?' selected':'')+
+   (t.ownerId===myId&&role==='player'?' mine':'')+
    (t.id===activeId?' active-turn':'')+(t.hp<=0?' dead':'')+
-   (targeting&&t.id!==selectedId&&t.hp>0?' targetable':'');
+   (isTarget?' targetable':'');
   el.dataset.id=t.id;el.style.left=t.x+'%';el.style.top=t.y+'%';el.style.zIndex=5+Math.round(t.y/10);
   el.innerHTML=`<div class="ring"><div class="face">${portrait(t.cls)}</div></div>
    <span class="plate">${esc(t.name)}</span>
+   <span class="owner-tag">${t.ownerId===myId&&role==='player'?'🟢 você':t.kind==='monster'?'👑 mestre':t.kind==='npc'?'NPC':t.ownerId==='mestre'?'👑 mestre':t.ownerId?'🧙 '+esc(t.ownerName||'jogador'):'✋ liberado'}</span>
    <div class="hpbar"><div class="hpfill ${hpClass(t)}" style="width:${clamp(t.hp/t.maxhp*100,0,100)}%"></div></div>`;
   layer.appendChild(el);attachDrag(el,t)});
  renderSelCard();renderInitList()}
 function attachDrag(el,t){
  el.addEventListener('pointerdown',ev=>{
   ev.preventDefault();audio();
-  if(targeting){if(t.id!==selectedId)doAttack(selectedId,t.id);return}
+  if(targeting&&pendingAbility){
+   if(pendingAbility.heal||t.id!==pendingAbility.attId)
+    doAbility(pendingAbility.attId,t.id,pendingAbility.abilityId);
+   return}
   selectToken(t.id);
   if(role==='projector')return;
+  if(!canControl(t)){denyControl(t);return}
   const stage=$('#stage').getBoundingClientRect();
   const sx=ev.clientX,sy=ev.clientY,ox=t.x,oy=t.y;let moved=false;
   el.setPointerCapture(ev.pointerId);
@@ -933,36 +1106,74 @@ function attachDrag(el,t){
    el.style.left=t.x+'%';el.style.top=t.y+'%';el.style.zIndex=5+Math.round(t.y/10)};
   const up=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);
    el.classList.remove('walking');
-   if(moved){logMsg(`${t.name} se moveu pelo mapa.`);syncState()}};
+   if(moved){touch(t);logMsg(`${t.name} se moveu pelo mapa.`);
+    publishEvent({kind:'move',id:t.id,x:t.x,y:t.y,updatedAt:t.updatedAt});syncState()}};
   el.addEventListener('pointermove',move);el.addEventListener('pointerup',up)})}
 function selectToken(id){selectedId=id;renderTokens()}
+function abilitySummary(a){
+ const bits=[ABILITY_TYPE[a.type]||a.type];
+ if(a.damage)bits.push((a.effect==='cura'?'cura ':'dano ')+a.damage);
+ if(a.damage&&a.effect!=='cura')bits.push('ataque '+signed(a.atkBonus));
+ bits.push('alcance '+a.range);
+ if(a.usesMax)bits.push('usos '+a.usesLeft+'/'+a.usesMax);
+ return bits.join(' · ')}
 function renderSelCard(){
  const card=$('#selCard'),t=tok(selectedId);
  if(!t||role==='projector'){card.style.display='none';return}
  card.style.display='block';
+ const mine=canControl(t);
+ const canClaim=role==='player'&&!t.ownerId&&!myCharacter();
  card.innerHTML=`<div class="head"><div class="port">${portrait(t.cls)}</div>
-  <div><h3>${esc(t.name)}</h3><div class="meta">${CLASS_LABEL[t.cls]||''} · ${esc(t.race)} · nível ${t.level}<br>
-  ⚔️ ${esc(t.weapon)} (1d${t.dmg}${t.dmgMod?'+'+t.dmgMod:''}) · 🛡️ CA ${t.ca}</div></div></div>
+  <div><h3>${esc(t.name)}</h3><div class="meta">${kindLabel(t)} · ${CLASS_LABEL[t.cls]||''} · ${esc(t.race)} · nível ${t.level}<br>
+  🛡️ CA ${t.ca} · 🏃 ${t.speed} m<br>${ownerLabel(t)}</div></div></div>
   <div class="hpbar"><div class="hpfill" style="width:${clamp(t.hp/t.maxhp*100,0,100)}%"></div></div>
   <div class="meta">❤️ ${t.hp} / ${t.maxhp} PV ${t.hp<=0?'· <b style="color:#ff8a7a">caído</b>':''}</div>
-  <div class="row"><button id="scAttack" class="primary">⚔️ Atacar</button><button id="scHeal">✨ Curar</button></div>
-  <div class="row"><button id="scMinus">− PV</button><button id="scPlus">+ PV</button><button id="scRemove" class="danger">Remover</button></div>`;
- $('#scAttack').onclick=()=>startTargeting();
- $('#scHeal').onclick=()=>healToken(t);
- $('#scMinus').onclick=()=>changeHp(t,-1);
- $('#scPlus').onclick=()=>changeHp(t,1);
- $('#scRemove').onclick=()=>{state.tokens=state.tokens.filter(x=>x.id!==t.id);
-  state.order=state.order.filter(id=>id!==t.id);selectedId=null;
-  logMsg(`${t.name} saiu da mesa.`);renderTokens();syncState()}}
-function changeHp(t,d){t.hp=clamp(t.hp+d,0,t.maxhp);renderTokens();syncState()}
+  ${mine?t.abilities.map(a=>`<button class="ability-btn" data-use="${a.id}" ${a.usesMax&&a.usesLeft<=0?'disabled':''}>
+    <b>${EFFECT_LABEL[a.effect]?.split(' ')[0]||'⚔️'} ${esc(a.name)}</b>
+    <small>${esc(abilitySummary(a))}${a.desc?' — '+esc(a.desc):''}</small></button>`).join('')
+   :`<div class="owner-note">🔒 Você pode ver a ficha, mas quem move, rola e ataca com ${esc(t.name)} é ${t.ownerId==='mestre'?'o mestre':esc(t.ownerName||'o dono')}.</div>
+     ${t.abilities.map(a=>`<div class="owner-note"><b>${esc(a.name)}</b><br>${esc(abilitySummary(a))}${a.desc?'<br>'+esc(a.desc):''}</div>`).join('')}`}
+  ${canClaim?`<div class="row"><button id="scClaim" class="primary">✋ Assumir este personagem</button></div>`:''}
+  <div class="row"><button id="scSheet" class="${mine?'primary':''}">${mine?'📋 Ficha / editar':'📋 Ver ficha'}</button>
+  ${mine?'<button id="scRest">🌙 Descanso</button>':''}</div>
+  ${mine?`<div class="row"><button id="scMinus">− PV</button><button id="scPlus">+ PV</button>
+   <button id="scRemove" class="danger">Remover</button></div>`:''}`;
+ card.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>startAbility(t.id,b.dataset.use));
+ const claim=$('#scClaim');if(claim)claim.onclick=()=>claimCharacter(t);
+ $('#scSheet').onclick=()=>openSheet(t.id);
+ const rest=$('#scRest');if(rest)rest.onclick=()=>longRest(t);
+ if(mine){
+  $('#scMinus').onclick=()=>changeHp(t,-1);
+  $('#scPlus').onclick=()=>changeHp(t,1);
+  $('#scRemove').onclick=()=>removeToken(t)}}
+function claimCharacter(t){
+ if(role!=='player'||t.ownerId||myCharacter()){toast('Você já tem um personagem nesta sala.');return}
+ t.ownerId=myId;t.ownerName=myName||'Jogador';t.kind='pc';t.side='hero';touch(t);
+ selectedId=t.id;logMsg(`${myName||'Jogador'} assumiu ${t.name}.`);
+ banner(`${t.name} é seu!`,'Edite a ficha e cadastre ataques e magias',2400);
+ publishToken(t);renderTokens();syncState();updateActionBar()}
+function removeToken(t){
+ if(!canControl(t)){denyControl(t);return}
+ state.tokens=state.tokens.filter(x=>x.id!==t.id);
+ state.order=state.order.filter(id=>id!==t.id);
+ state.deletedIds=[...(state.deletedIds||[]),t.id].slice(-80);
+ if(selectedId===t.id)selectedId=null;
+ logMsg(`${t.name} saiu da mesa.`);
+ publishEvent({kind:'remove',id:t.id,ownerId:t.ownerId});
+ renderTokens();syncState();updateActionBar()}
+function changeHp(t,d){if(!canControl(t)){denyControl(t);return}
+ t.hp=clamp(t.hp+d,0,t.maxhp);touch(t);renderTokens();publishToken(t);syncState()}
 function floatNum(t,txt,cls){const el=document.createElement('div');
  el.className='float-num '+(cls||'');el.textContent=txt;
  el.style.left=t.x+'%';el.style.top=(t.y-7)+'%';$('#stage').appendChild(el);
  setTimeout(()=>el.remove(),1550)}
-function healToken(t){const amt=rollDie(8)+3;t.hp=clamp(t.hp+amt,0,t.maxhp);
- sfx.heal();floatNum(t,'+'+amt,'heal');
- logMsg(`${t.name} recuperou ${amt} PV (cura).`);renderTokens();syncState();
- publishEvent({kind:'heal',id:t.id,amt})}
+function longRest(t){if(!canControl(t)){denyControl(t);return}
+ t.hp=t.maxhp;t.abilities.forEach(a=>a.usesLeft=a.usesMax);touch(t);
+ sfx.heal();floatNum(t,'🌙','heal');
+ logMsg(`${t.name} fez descanso longo: PV e usos/slots restaurados.`);
+ banner(`🌙 ${t.name} descansou`,'PV cheio e usos/slots de volta',2000);
+ publishToken(t);renderTokens();syncState()}
+function healToken(t){longRest(t)}
 
 /* ================= dados ================= */
 function showDice(sides,values,total,who,label){
@@ -988,71 +1199,167 @@ function rollDice(sides,who){
    ?`vantagem ${values.join(' / ')} → ${Math.max(...values)}`+(diceMod?(diceMod>0?' + ':' − ')+Math.abs(diceMod):'')+' = '+total
    :(values.length>1?values.join(' + '):''+values[0])+(diceMod?(diceMod>0?' + ':' − ')+Math.abs(diceMod):'')+
     (values.length>1||diceMod?' = '+total:'');
- showDice(sides,values,total,who||(selectedId&&tok(selectedId)?tok(selectedId).name+' rola':'Rolagem'),label);
- logMsg(`${who||'Rolagem'}: ${diceQty>1&&!(sides===20&&advantage)?diceQty:''}d${sides} → ${label}`);
- publishEvent({kind:'dice',sides,values,total,who:who||'',label});
+ const whoTxt=who||(actorName()+' rola');
+ showDice(sides,values,total,whoTxt,label);
+ logMsg(`${whoTxt}: ${diceQty>1&&!(sides===20&&advantage)?diceQty:''}d${sides} → ${label}`);
+ publishEvent({kind:'dice',sides,values,total,who:whoTxt,label});
  closeDrawers();return{values,total}}
 
-/* ================= ataque ================= */
-function startTargeting(){
- if(!selectedId){toast('Toque num personagem primeiro — ele é quem ataca.');return}
- const t=tok(selectedId);if(t.hp<=0){toast(t.name+' está caído e não pode atacar.');return}
- targeting=true;$('#targetHint').style.display='block';closeDrawers();renderTokens()}
-function endTargeting(){targeting=false;$('#targetHint').style.display='none';renderTokens()}
-function fxLine(a,b,color){
+/* ================= ataques, magias e habilidades ================= */
+function startAbility(attId,abilityId){
+ const a=tok(attId);if(!a)return;
+ if(!canControl(a)){denyControl(a);return}
+ const ab=a.abilities.find(x=>x.id===abilityId);if(!ab)return;
+ if(a.hp<=0){toast(a.name+' está caído e não pode agir.');return}
+ if(ab.usesMax&&ab.usesLeft<=0){toast(`${ab.name}: sem usos/slots. Faça um descanso.`);return}
+ selectedId=attId;
+ if(!ab.damage){useSelfAbility(a,ab);return}
+ pendingAbility={attId,abilityId,heal:ab.effect==='cura'};
+ targeting=true;
+ const hint=$('#targetHint');
+ hint.innerHTML=`${ab.effect==='cura'?'💚 Toque em quem recebe':'⚔️ Toque no alvo de'} <b>${esc(ab.name)}</b> · alcance ${esc(ab.range)} <button id="btnCancelTarget" style="margin-left:8px;padding:3px 12px">cancelar</button>`;
+ hint.style.display='block';$('#btnCancelTarget').onclick=endTargeting;
+ closeDrawers();renderTokens()}
+function startTargeting(){ // botão Ações: abre ações do personagem que você controla
+ let t=tok(selectedId);
+ if(!t||!canControl(t))t=myCharacter()||t;
+ if(role==='player'&&!myCharacter()){
+  toast('Crie sua ficha primeiro — aí você controla seu personagem.');openAdd();return}
+ if(!t){toast(isMaster()?'Toque num monstro, NPC ou personagem primeiro.':'Toque no seu personagem.');return}
+ if(!canControl(t)){denyControl(t);return}
+ selectToken(t.id);
+ toast(`Escolha um ataque, magia ou habilidade de ${t.name} no cartão à esquerda.`)}
+function endTargeting(){targeting=false;pendingAbility=null;
+ $('#targetHint').style.display='none';renderTokens()}
+function consumeUse(a,ab){if(ab.usesMax)ab.usesLeft=Math.max(0,ab.usesLeft-1)}
+function useSelfAbility(a,ab){
+ consumeUse(a,ab);touch(a);sfx.heal();fxAbility(a,a,ab);
+ banner(`${a.name}: ${ab.name}`,ab.desc||ABILITY_TYPE[ab.type],2600);
+ logMsg(`${a.name} usou ${ab.name}${ab.desc?' — '+ab.desc:''}.`);
+ publishEvent({kind:'abilitySelf',att:a.id,abilityId:ab.id,usesLeft:ab.usesLeft,
+  log:`${a.name} usou ${ab.name}.`});
+ renderTokens();syncState()}
+function fxAbility(a,b,ab){
  const svg=$('#fxSvg'),r=$('#stage').getBoundingClientRect();
  const x1=a.x/100*r.width,y1=(a.y-4)/100*r.height,x2=b.x/100*r.width,y2=(b.y-4)/100*r.height;
  svg.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);
- const magic=['mago','feiticeiro','bruxo','clerigo','druida'].includes(a.cls);
- if(magic){const p=document.createElementNS('http://www.w3.org/2000/svg','circle');
-  p.setAttribute('r','13');p.setAttribute('fill',color||'#c99aff');
-  p.setAttribute('style','filter:drop-shadow(0 0 16px '+ (color||'#c99aff') +')');svg.appendChild(p);
-  const t0=performance.now();
-  (function anim(now){const k=Math.min(1,(now-t0)/430);
-   p.setAttribute('cx',x1+(x2-x1)*k);p.setAttribute('cy',y1+(y2-y1)*k-Math.sin(k*Math.PI)*46);
-   if(k<1)requestAnimationFrame(anim);else{p.remove();
-    const boom=document.createElementNS('http://www.w3.org/2000/svg','circle');
-    boom.setAttribute('cx',x2);boom.setAttribute('cy',y2);boom.setAttribute('fill','none');
-    boom.setAttribute('stroke',color||'#c99aff');boom.setAttribute('stroke-width','5');svg.appendChild(boom);
-    const b0=performance.now();
-    (function b(now){const k2=Math.min(1,(now-b0)/380);
-     boom.setAttribute('r',String(8+k2*54));boom.setAttribute('opacity',String(1-k2));
-     if(k2<1)requestAnimationFrame(b);else boom.remove()})(b0)}})(t0);
- }else{const l=document.createElementNS('http://www.w3.org/2000/svg','line');
-  l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
-  l.setAttribute('stroke','#fff3c9');l.setAttribute('stroke-width','5');l.setAttribute('stroke-linecap','round');
-  l.setAttribute('style','filter:drop-shadow(0 0 10px #e8c766)');svg.appendChild(l);
-  const slash=document.createElementNS('http://www.w3.org/2000/svg','path');
-  slash.setAttribute('d',`M ${x2-34} ${y2-40} Q ${x2+8} ${y2} ${x2+36} ${y2+42}`);
-  slash.setAttribute('stroke','#ffffff');slash.setAttribute('stroke-width','7');slash.setAttribute('fill','none');
-  slash.setAttribute('stroke-linecap','round');slash.setAttribute('style','filter:drop-shadow(0 0 12px #fff)');
-  setTimeout(()=>{svg.appendChild(slash);setTimeout(()=>slash.remove(),340)},240);
-  setTimeout(()=>l.remove(),340)}}
-function doAttack(attId,defId,remote){
- const a=tok(attId),d=tok(defId);endTargeting();
- if(!a||!d)return;
- sfx.sword();fxLine(a,d);
- if(!remote)publishEvent({kind:'attackFx',att:attId,def:defId});
- const roll=remote?remote.roll:rollDie(20),total=roll+a.atk,crit=roll===20,fail=roll===1;
- const hit=remote?remote.hit:(crit||(!fail&&total>=d.ca));let dmgDone=0;
+ const color=EFFECT_COLOR[ab?.effect]||'#c99aff',effect=ab?.effect||'arcano';
+ const NS='http://www.w3.org/2000/svg';
+ const burst=(x,y,col)=>{const boom=document.createElementNS(NS,'circle');
+  boom.setAttribute('cx',x);boom.setAttribute('cy',y);boom.setAttribute('fill','none');
+  boom.setAttribute('stroke',col);boom.setAttribute('stroke-width','5');svg.appendChild(boom);
+  const b0=performance.now();
+  (function bb(now){const k=Math.min(1,(now-b0)/420);
+   boom.setAttribute('r',String(8+k*58));boom.setAttribute('opacity',String(1-k));
+   if(k<1)requestAnimationFrame(bb);else boom.remove()})(b0);
+  for(let i=0;i<10;i++){const sp=document.createElementNS(NS,'circle');
+   sp.setAttribute('r',String(3+Math.random()*4));sp.setAttribute('fill',col);svg.appendChild(sp);
+   const ang=Math.random()*6.28,d=34+Math.random()*44,t0=performance.now();
+   (function pp(now){const k=Math.min(1,(now-t0)/480);
+    sp.setAttribute('cx',x+Math.cos(ang)*d*k);sp.setAttribute('cy',y+Math.sin(ang)*d*k-18*k);
+    sp.setAttribute('opacity',String(1-k));
+    if(k<1)requestAnimationFrame(pp);else sp.remove()})(t0)}};
+ if(effect==='cura'){
+  for(let i=0;i<14;i++){const sp=document.createElementNS(NS,'circle');
+   sp.setAttribute('r',String(3+Math.random()*5));sp.setAttribute('fill','#7fe08f');
+   sp.setAttribute('style','filter:drop-shadow(0 0 10px #58c472)');svg.appendChild(sp);
+   const ox=(Math.random()-.5)*70,t0=performance.now(),delay=i*45;
+   (function pp(now){const k=Math.min(1,Math.max(0,(now-t0-delay)/850));
+    sp.setAttribute('cx',x2+ox+Math.sin(k*7+i)*8);sp.setAttribute('cy',y2+34-k*92);
+    sp.setAttribute('opacity',String(k?1-k:0));
+    if(k<1)requestAnimationFrame(pp);else sp.remove()})(t0)}
+  burst(x2,y2,color);return}
+ if(effect==='corte'&&Math.hypot(x2-x1,y2-y1)<190){
+  const slash=document.createElementNS(NS,'path');
+  slash.setAttribute('d',`M ${x2-38} ${y2-44} Q ${x2+8} ${y2} ${x2+40} ${y2+46}`);
+  slash.setAttribute('stroke','#ffffff');slash.setAttribute('stroke-width','8');slash.setAttribute('fill','none');
+  slash.setAttribute('stroke-linecap','round');
+  slash.setAttribute('style','filter:drop-shadow(0 0 12px #fff)');svg.appendChild(slash);
+  const slash2=slash.cloneNode();slash2.setAttribute('d',`M ${x2+38} ${y2-40} Q ${x2-6} ${y2+4} ${x2-34} ${y2+44}`);
+  slash2.setAttribute('stroke',color);setTimeout(()=>svg.appendChild(slash2),120);
+  setTimeout(()=>{slash.remove();slash2.remove()},430);burst(x2,y2,color);return}
+ if(effect==='raio'){
+  const pts=[];for(let i=0;i<=7;i++){const k=i/7;
+   pts.push(`${x1+(x2-x1)*k+(i&&i<7?(Math.random()-.5)*44:0)},${y1+(y2-y1)*k+(i&&i<7?(Math.random()-.5)*34:0)}`)}
+  const bolt=document.createElementNS(NS,'polyline');
+  bolt.setAttribute('points',pts.join(' '));bolt.setAttribute('fill','none');
+  bolt.setAttribute('stroke',color);bolt.setAttribute('stroke-width','6');bolt.setAttribute('stroke-linejoin','round');
+  bolt.setAttribute('style','filter:drop-shadow(0 0 16px '+color+')');svg.appendChild(bolt);
+  setTimeout(()=>bolt.remove(),420);burst(x2,y2,color);return}
+ // projétil: flecha, fogo, gelo, arcano, sagrado, veneno, sombra
+ const p=document.createElementNS(NS,effect==='projetil'?'line':'circle');
+ if(effect==='projetil'){p.setAttribute('stroke',color);p.setAttribute('stroke-width','5');
+  p.setAttribute('stroke-linecap','round')}
+ else{p.setAttribute('r',effect==='fogo'?'16':'13');p.setAttribute('fill',color)}
+ p.setAttribute('style','filter:drop-shadow(0 0 16px '+color+')');svg.appendChild(p);
+ const t0=performance.now();
+ (function anim(now){const k=Math.min(1,(now-t0)/440);
+  const cx=x1+(x2-x1)*k,cy=y1+(y2-y1)*k-Math.sin(k*Math.PI)*(effect==='projetil'?54:36);
+  if(effect==='projetil'){const ang=Math.atan2(y2-y1,x2-x1);
+   p.setAttribute('x1',cx-Math.cos(ang)*26);p.setAttribute('y1',cy-Math.sin(ang)*26);
+   p.setAttribute('x2',cx);p.setAttribute('y2',cy)}
+  else{p.setAttribute('cx',cx);p.setAttribute('cy',cy);
+   if(effect==='fogo'&&Math.random()<.8){const tr=document.createElementNS(NS,'circle');
+    tr.setAttribute('cx',cx+(Math.random()-.5)*16);tr.setAttribute('cy',cy+(Math.random()-.5)*16);
+    tr.setAttribute('r',String(4+Math.random()*7));tr.setAttribute('fill','#ff8a2a');svg.appendChild(tr);
+    setTimeout(()=>tr.remove(),300)}}
+  if(k<1)requestAnimationFrame(anim);else{p.remove();burst(x2,y2,color)}})(t0)}
+function fxLine(a,b){fxAbility(a,b,a.abilities[0])}
+function doAbility(attId,defId,abilityId,remote){
+ const a=tok(attId),d=tok(defId);
+ const ab=a?.abilities.find(x=>x.id===abilityId)||a?.abilities[0];
+ if(!remote)endTargeting();
+ if(!a||!d||!ab)return;
+ if(!remote){
+  if(!canControl(a)){denyControl(a);return}
+  if(ab.usesMax&&ab.usesLeft<=0){toast(`${ab.name}: sem usos/slots.`);return}
+  const dist=distMeters(a,d),maxR=rangeMeters(ab.range);
+  if(dist>maxR+0.6){toast(`📏 Fora de alcance: ${dist.toFixed(1).replace('.',',')} m > ${ab.range}. Aproxime ${a.name} do alvo.`);
+   pendingAbility={attId,abilityId,heal:ab.effect==='cura'};targeting=true;
+   $('#targetHint').style.display='block';renderTokens();return}
+  consumeUse(a,ab);touch(a)}
+ sfx.sword();fxAbility(a,d,ab);
+ const isHeal=ab.effect==='cura';
+ if(isHeal){
+  const rolled=remote?{total:remote.dmg,label:remote.dmgLabel||String(remote.dmg)}:rollDamage(ab.damage,false);
+  const amt=rolled.total;
+  if(!remote){d.hp=clamp(d.hp+amt,0,d.maxhp);touch(d)}
+  setTimeout(()=>{sfx.heal();floatNum(d,'+'+amt,'heal');
+   banner(`💚 ${a.name}: ${ab.name}`,`${d.name} recupera ${amt} PV (${ab.damage}: ${rolled.label})`,2800);
+   logMsg(`${a.name} usou ${ab.name} em ${d.name}: +${amt} PV.`);
+   renderTokens();
+   if(!remote){syncState();publishEvent({kind:'abilityResult',att:attId,def:defId,
+    abilityId:ab.id,heal:true,dmg:amt,dmgLabel:rolled.label,usesLeft:ab.usesLeft,
+    log:`${a.name} usou ${ab.name} em ${d.name}: +${amt} PV.`})}},460);
+  return}
+ const roll=remote?remote.roll:rollDie(20),total=roll+ab.atkBonus;
+ const crit=roll===20,fail=roll===1;
+ const hit=remote?remote.hit:(crit||(!fail&&total>=d.ca));
  setTimeout(()=>{
-  if(hit){let dmg=remote?remote.dmg:Math.max(1,rollDie(a.dmg)+(crit?rollDie(a.dmg):0)+a.dmgMod);
-   dmgDone=dmg;if(!remote)d.hp=clamp(d.hp-dmg,0,d.maxhp);sfx.hit();if(crit)sfx.crit();
-   floatNum(d,'−'+dmg);
-   const el=$(`.token[data-id="${d.id}"]`);if(el){el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),480)}
+  let dmgDone=0,dmgLabel='';
+  if(hit){const rolled=remote?{total:remote.dmg,label:remote.dmgLabel||String(remote.dmg)}
+     :rollDamage(ab.damage,crit);
+   dmgDone=Math.max(1,rolled.total);dmgLabel=rolled.label;
+   if(!remote){d.hp=clamp(d.hp-dmgDone,0,d.maxhp);touch(d)}
+   sfx.hit();if(crit)sfx.crit();floatNum(d,'−'+dmgDone);
+   const el=$(`.token[data-id="${d.id}"]`);
+   if(el){el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),480)}
    banner(crit?'✨ CRÍTICO!':`${a.name} acertou!`,
-    `${a.weapon}: d20 ${roll}+${a.atk}=${total} contra CA ${d.ca} · ${dmg} de dano em ${d.name}`+
-    (d.hp<=0?` — ${d.name} caiu!`:''),3000);
-   logMsg(`${a.name} atacou ${d.name} com ${a.weapon}: ${total} vs CA ${d.ca} — ${dmg} de dano${crit?' (crítico!)':''}${d.hp<=0?'. '+d.name+' caiu!':''}`);
+    `${ab.name}: d20 ${roll}${signed(ab.atkBonus)}=${total} contra CA ${d.ca} · dano ${ab.damage} (${dmgLabel}) em ${d.name}`+
+    (d.hp<=0?` — ${d.name} caiu!`:''),3200);
+   logMsg(`${a.name} usou ${ab.name} em ${d.name}: ${total} vs CA ${d.ca} — ${dmgDone} de dano${crit?' (crítico, dados dobrados!)':''}${d.hp<=0?'. '+d.name+' caiu!':''}`);
   }else{sfx.miss();floatNum(d,'Errou!','miss');
    banner(fail?'💀 Falha crítica!':`${a.name} errou`,
-    `${a.weapon}: d20 ${roll}+${a.atk}=${total} contra CA ${d.ca} de ${d.name}`,2400);
-   logMsg(`${a.name} atacou ${d.name}: ${total} vs CA ${d.ca} — errou.`)}
+    `${ab.name}: d20 ${roll}${signed(ab.atkBonus)}=${total} contra CA ${d.ca} de ${d.name}`,2400);
+   logMsg(`${a.name} usou ${ab.name} em ${d.name}: ${total} vs CA ${d.ca} — errou.`)}
   renderTokens();
-  if(!remote){syncState();
-   publishEvent({kind:'attackResult',att:attId,def:defId,roll,hit,
-    dmg:dmgDone})}
+  if(!remote){syncState();publishEvent({kind:'abilityResult',att:attId,def:defId,
+   abilityId:ab.id,roll,hit,dmg:dmgDone,dmgLabel,usesLeft:ab.usesLeft,
+   log:hit?`${a.name} usou ${ab.name} em ${d.name}: ${dmgDone} de dano.`:
+            `${a.name} usou ${ab.name} em ${d.name}: errou.`})}
  },470)}
+function doAttack(attId,defId,remote){const a=tok(attId);
+ if(a)doAbility(attId,defId,a.abilities[0]?.id,remote)}
 
 /* ================= iniciativa ================= */
 function renderInitList(){
@@ -1064,6 +1371,7 @@ function renderInitList(){
     <span class="port">${portrait(t.cls)}</span>
     <span><b>${esc(t.name)}</b><small>${CLASS_LABEL[t.cls]} · ❤️ ${t.hp}/${t.maxhp} · CA ${t.ca}</small></span></div>`}).join('')}
 function rollInitiative(){
+ if(!isMaster()){toast('👑 Só o mestre rola a iniciativa da mesa.');return}
  const alive=state.tokens.filter(t=>t.hp>0);
  if(!alive.length){toast('Nenhum personagem de pé no mapa.');return}
  alive.forEach(t=>t.init=rollDie(20)+(t.dex||0));
@@ -1072,8 +1380,12 @@ function rollInitiative(){
  const first=tok(state.order[0]);
  banner('⚡ Iniciativa!',`${first.name} começa (tirou ${first.init})`,2600);sfx.turn();
  logMsg('Iniciativa: '+state.order.map(id=>`${tok(id).name} ${tok(id).init}`).join(' · '));
+ publishEvent({kind:'initiative',order:state.order,turnIdx:state.turnIdx,round:state.round,
+  inits:Object.fromEntries(alive.map(t=>[t.id,t.init])),
+  log:'Iniciativa: '+state.order.map(id=>`${tok(id).name} ${tok(id).init}`).join(' · ')});
  renderTokens();syncState()}
 function nextTurn(){
+ if(!isMaster()){toast('👑 Só o mestre avança o turno.');return}
  if(!state.order.length){toast('Role a iniciativa primeiro.');return}
  let guard=0;
  do{state.turnIdx++;
@@ -1081,7 +1393,9 @@ function nextTurn(){
  }while(tok(state.order[state.turnIdx])?.hp<=0&&++guard<state.order.length);
  const t=tok(state.order[state.turnIdx]);
  if(t){selectToken(t.id);banner(`Vez de ${t.name}`,`Rodada ${state.round}`,1900);sfx.turn();
-  logMsg(`Rodada ${state.round}: vez de ${t.name}.`)}
+  logMsg(`Rodada ${state.round}: vez de ${t.name}.`);
+  publishEvent({kind:'initiative',order:state.order,turnIdx:state.turnIdx,round:state.round,
+   log:`Rodada ${state.round}: vez de ${t.name}.`})}
  renderTokens();syncState()}
 
 /* ================= gavetas / painéis ================= */
@@ -1099,84 +1413,389 @@ function buildPanels(){
   rollDice(+b.dataset.die)});
  $('#fClass').innerHTML=CLASSES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
  $('#fRace').innerHTML=RACES.map(r=>`<option>${r}</option>`).join('');
+ $('#fAbEffect').innerHTML=EFFECTS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+ const mine=myCharacter();
+ $('#addTitle').textContent=role==='player'
+   ?(mine?'🧙 Sua ficha':'🧙 Crie seu personagem'):'➕ Novo personagem';
+ $('#addHint').innerHTML=role==='player'
+   ?(mine?`Você já controla <b>${esc(mine.name)}</b>. Um personagem por jogador na sala — edite a ficha dele.`
+         :'Esta ficha é <b>sua</b>: só você move, rola e ataca com este personagem. Depois cadastre ataques, magias e habilidades na ficha.')
+   :'Como mestre, você cria e controla <b>monstros e NPCs</b>. Personagem liberado pode ser assumido por um jogador.';
+ $('#presetGrid').style.display=isMaster()?'grid':'none';
+ $('#fKindWrap').style.display=isMaster()?'block':'none';
+ $('#fSideWrap').style.display=isMaster()?'block':'none';
+ $('#btnAddChar').style.display=(role==='player'&&mine)?'none':'block';
  $('#presetGrid').innerHTML=PRESETS.map((p,i)=>
   `<button data-preset="${i}">+ ${esc(p.name)}</button>`).join('');
- $$('#presetGrid button').forEach(b=>b.onclick=()=>addToken({...PRESETS[+b.dataset.preset]}));
+ $$('#presetGrid button').forEach(b=>b.onclick=()=>{
+   if(!isMaster()){toast('👑 Só o mestre adiciona monstros e NPCs.');return}
+   const pr=JSON.parse(JSON.stringify(PRESETS[+b.dataset.preset]));
+   pr.abilities.forEach(a=>a.id=uid());addToken(pr)});
  $('#sceneGrid').innerHTML=SCENES.map(([id,label])=>
   `<button class="scene-card ${state.scene===id?'on':''}" data-scene="${id}">
    <canvas width="320" height="190"></canvas><b>${label}</b></button>`).join('');
  $$('#sceneGrid .scene-card').forEach(card=>{
   const cv=card.querySelector('canvas');
   drawScene(cv.getContext('2d'),320,190,card.dataset.scene,true);
-  card.onclick=()=>{state.scene=card.dataset.scene;renderStaticMap();buildPanels();
+  card.onclick=()=>{if(!isMaster()){toast('👑 Só o mestre troca o cenário.');return}
+   state.scene=card.dataset.scene;renderStaticMap();buildPanels();
    banner(SCENE_LABEL[state.scene],'Novo cenário',1700);
-   logMsg('Cenário: '+SCENE_LABEL[state.scene]+'.');syncState()}});
- syncDiceUI();renderLog();
+   logMsg('Cenário: '+SCENE_LABEL[state.scene]+'.');
+   publishEvent({kind:'scene',scene:state.scene,log:'Cenário: '+SCENE_LABEL[state.scene]+'.'});
+   syncState()}});
+ syncDiceUI();renderLog();renderPresence();updateActionBar();
+ const initMaster=isMaster();
+ ['btnRollInit','btnNextTurn','btnEndCombat'].forEach(id=>{const b=$('#'+id);
+  if(b)b.style.display=initMaster?'block':'none'});
  $('#roomInfo').innerHTML=roomCode
-  ?`Sala <b>${esc(roomCode)}</b> · você é <b>${role==='master'?'Mestre':role==='projector'?'Projetor':'Jogador'}</b>.<br>Outros aparelhos entram com o mesmo código.`
-  :'Modo demonstração neste aparelho. Para ligar projetor e jogadores, saia e entre com um código de sala.'}
+  ?`Sala <b>${esc(roomCode)}</b> · você é <b>${role==='master'?'👑 Mestre':role==='projector'?'📽️ Projetor':'🧙 Jogador'}</b>${myName?' ('+esc(myName)+')':''}.<br>`+
+   (role==='player'?'Você controla só o seu personagem. Monstros e NPCs são do mestre.':
+    role==='master'?'Você controla monstros, NPCs, cena e iniciativa. Cada jogador controla o próprio personagem.':
+    'Tela de exibição: mapa, dados e efeitos para a mesa toda.')
+  :'Modo demonstração neste aparelho (você é o mestre). Para jogar com projetor e jogadores, saia e entre com um código de sala.'}
+function renderPresence(){
+ const box=$('#presenceList');if(!box)return;
+ if(!roomCode){box.innerHTML='<p class="hint">Demonstração local — só você neste aparelho.</p>';return}
+ const list=Object.entries(presence).filter(([,v])=>v&&Date.now()-v.ts<90000);
+ box.innerHTML=list.length?list.map(([id,v])=>{
+  const ch=state.tokens.find(t=>t.ownerId===id);
+  return `<div class="presence-item"><span>${v.role==='master'?'👑':v.role==='projector'?'📽️':'🧙'} <b>${esc(v.name||'Sem nome')}</b>${id===myId?' (você)':''}</span>
+   <span>${v.role==='master'?'Mestre':v.role==='projector'?'Projetor':ch?esc(ch.name):'sem ficha ainda'}</span></div>`}).join('')
+  :'<p class="hint">Conectando…</p>'}
+function updateActionBar(){
+ const mine=myCharacter();
+ $('#abAddLabel').textContent=role==='player'?(mine?'Minha ficha':'Criar ficha'):'Personagem';
+ $('#abScene').style.opacity=isMaster()?'1':'.55'}
 function syncDiceUI(){$('#qtyVal').textContent=diceQty;
  $('#modVal').textContent=(diceMod>0?'+':'')+diceMod;
  const a=$('#advBtn');a.textContent=advantage?'ligada':'desligada';a.classList.toggle('on',advantage)}
 function addToken(p){
- const spot={x:24+Math.random()*52,y:34+Math.random()*40};
- const t={id:uid(),name:p.name||'Sem nome',cls:p.cls||'npc',race:p.race||'Humano',
-  hp:p.hp,maxhp:p.hp,ca:p.ca,level:p.level||1,weapon:p.weapon||'Ataque',dmg:p.dmg||6,
-  atk:p.atk??4,dmgMod:p.dmgMod??2,dex:p.dex??1,side:p.side||'hero',...spot};
- state.tokens.push(t);selectToken(t.id);closeDrawers();
- banner(`${t.name} entrou na mesa`,`${CLASS_LABEL[t.cls]} · ${t.hp} PV · CA ${t.ca}`,2000);
- logMsg(`${t.name} (${CLASS_LABEL[t.cls]}) entrou no mapa.`);syncState();return t}
+ const spot={x:p.x??(24+Math.random()*52),y:p.y??(34+Math.random()*40)};
+ const t=normalizeToken(baseToken({...p,...spot,
+  hp:p.hp,maxhp:p.maxhp||p.hp,
+  abilities:(p.abilities&&p.abilities.length)?p.abilities:undefined}));
+ touch(t);state.tokens.push(t);selectedId=t.id;closeDrawers();
+ banner(`${t.name} entrou na mesa`,`${kindLabel(t)} · ${ownerLabel(t)} · ${t.hp} PV · CA ${t.ca}`,2200);
+ logMsg(`${t.name} (${CLASS_LABEL[t.cls]}) entrou no mapa — ${ownerLabel(t)}.`);
+ publishToken(t);renderTokens();syncState();updateActionBar();return t}
+function openAdd(){
+ if(role==='player'&&myCharacter()){openSheet(myCharacter().id);return}
+ buildPanels();openDrawer('drawerAdd')}
 
-/* ================= sala em tempo real (MQTT público) ================= */
+/* ================= ficha completa (editável pelo dono/mestre) ================= */
+let sheetId=null;
+function openSheet(id){sheetId=id;renderSheet();openDrawer('drawerSheet')}
+function ownerOptions(t){
+ const players=Object.entries(presence).filter(([,v])=>v&&v.role==='player'&&Date.now()-v.ts<90000);
+ let opts=`<option value="mestre" ${t.ownerId==='mestre'?'selected':''}>👑 Mestre (monstro/NPC)</option>
+  <option value="" ${!t.ownerId?'selected':''}>✋ Liberado p/ jogador assumir</option>`;
+ players.forEach(([id,v])=>{opts+=`<option value="${esc(id)}" ${t.ownerId===id?'selected':''}>🧙 ${esc(v.name||'Jogador')}</option>`});
+ if(t.ownerId&&t.ownerId!=='mestre'&&!players.some(([id])=>id===t.ownerId))
+  opts+=`<option value="${esc(t.ownerId)}" selected>🧙 ${esc(t.ownerName||'Jogador')} (offline)</option>`;
+ return opts}
+function renderSheet(){
+ const box=$('#sheetBox'),t=tok(sheetId);
+ if(!t){box.innerHTML='<h2>Ficha</h2><p class="hint">Personagem não encontrado.</p>';return}
+ const mine=canControl(t),dis=mine?'':'disabled';
+ box.innerHTML=`
+ <h2>📋 ${esc(t.name)}</h2>
+ <p class="hint">${kindLabel(t)} · ${ownerLabel(t)}${mine?'':'<br>🔒 Somente leitura: quem edita é o dono'+(t.ownerId==='mestre'?' (mestre)':'')+'.'}</p>
+ <div style="display:flex;gap:12px;align-items:center">
+  <div style="width:76px;height:76px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);flex:none">${portrait(t.cls)}</div>
+  <div style="flex:1"><label>Nome</label><input id="sName" value="${esc(t.name)}" ${dis}></div></div>
+ <div class="form2">
+  <div><label>Classe / tipo</label><select id="sClass" ${dis}>${CLASSES.map(([v,l])=>
+    `<option value="${v}" ${t.cls===v?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div><label>Raça</label><select id="sRace" ${dis}>${RACES.map(r=>
+    `<option ${t.race===r?'selected':''}>${r}</option>`).join('')}</select></div>
+  <div><label>Nível</label><input id="sLevel" type="number" min="1" max="20" value="${t.level}" ${dis}></div>
+  <div><label>CA (armadura)</label><input id="sCa" type="number" min="1" max="30" value="${t.ca}" ${dis}></div>
+  <div><label>PV atual</label><input id="sHp" type="number" min="0" value="${t.hp}" ${dis}></div>
+  <div><label>PV máximo</label><input id="sMaxhp" type="number" min="1" value="${t.maxhp}" ${dis}></div>
+  <div><label>Deslocamento (m)</label><input id="sSpeed" type="number" min="0" step="1.5" value="${t.speed}" ${dis}></div>
+  <div><label>Lado</label><select id="sSide" ${isMaster()?'':'disabled'}>
+    <option value="hero" ${t.side==='hero'?'selected':''}>Herói / aliado</option>
+    <option value="enemy" ${t.side==='enemy'?'selected':''}>Inimigo</option></select></div>
+  ${isMaster()?`<div><label>Tipo</label><select id="sKind">
+    <option value="pc" ${t.kind==='pc'?'selected':''}>Personagem de jogador</option>
+    <option value="npc" ${t.kind==='npc'?'selected':''}>NPC (mestre)</option>
+    <option value="monster" ${t.kind==='monster'?'selected':''}>Monstro (mestre)</option></select></div>
+  <div><label>Dono / quem controla</label><select id="sOwner">${ownerOptions(t)}</select></div>`:''}
+ </div>
+ <label>Atributos</label>
+ <div class="attr-grid">${ATTRS.map(([k,l])=>`<div class="attr-box"><label>${l}</label>
+   <input id="sAttr_${k}" type="number" min="1" max="30" value="${t.attrs[k]}" ${dis}>
+   <div class="mod">${signed(attrMod(t.attrs[k]))}</div></div>`).join('')}</div>
+ <label>Anotações</label>
+ <textarea id="sNotes" rows="2" ${dis} placeholder="História, itens, condições…">${esc(t.notes)}</textarea>
+ ${mine?`<button class="big-roll primary" id="btnSaveSheet">💾 Salvar ficha</button>
+ <button class="big-roll" id="btnSheetRest">🌙 Descanso longo (PV + usos/slots)</button>`:''}
+ <h2 style="margin-top:22px">⚔️ Ataques, magias e habilidades</h2>
+ <p class="hint">Cada um com dado de dano (ex.: <b>2d6+3</b>), bônus de ataque, alcance, efeito e usos/slots.
+ Ao usar: d20 + bônus contra a CA, animação do efeito e dano descontado sozinho. Crítico dobra os dados.</p>
+ <div id="abilityList">${t.abilities.map((a,i)=>abilityCard(t,a,i,mine)).join('')||
+   '<p class="hint">Nenhum cadastrado ainda.</p>'}</div>
+ ${mine?`<div class="preset-grid">
+   <button data-newab="ataque">+ Ataque</button><button data-newab="magia">+ Magia</button>
+   <button data-newab="habilidade">+ Habilidade</button>
+   <button id="btnSheetClose">Fechar</button></div>`:''}`;
+ if(!mine)return;
+ $('#btnSaveSheet').onclick=()=>saveSheet(t);
+ $('#btnSheetRest').onclick=()=>{longRest(t);renderSheet()};
+ const closeBtn=$('#btnSheetClose');if(closeBtn)closeBtn.onclick=closeDrawers;
+ box.querySelectorAll('[data-newab]').forEach(b=>b.onclick=()=>{
+  if(!saveSheet(t,true))return;
+  const type=b.dataset.newab;
+  t.abilities.push(ab(type==='magia'?'Nova magia':type==='habilidade'?'Nova habilidade':'Novo ataque',
+   type,type==='habilidade'?'':'1d6+2',4,type==='magia'?'18 m':'1,5 m',
+   type==='magia'?'arcano':'corte',type==='magia'?2:0,''));
+  touch(t);publishToken(t);renderTokens();syncState();renderSheet();
+  $('#drawerSheet').scrollTop=$('#drawerSheet').scrollHeight});
+ box.querySelectorAll('[data-useab]').forEach(b=>b.onclick=()=>{
+  if(!saveSheet(t,true))return;closeDrawers();startAbility(t.id,b.dataset.useab)});
+ box.querySelectorAll('[data-delab]').forEach(b=>b.onclick=()=>{
+  if(!saveSheet(t,true))return;
+  t.abilities=t.abilities.filter(a=>a.id!==b.dataset.delab);
+  touch(t);normalizeToken(t);publishToken(t);renderTokens();syncState();renderSheet()})}
+function abilityCard(t,a,i,mine){
+ const dis=mine?'':'disabled';
+ return `<div class="ability-card" data-abcard="${a.id}">
+  <h3>${EFFECT_LABEL[a.effect]?.split(' ')[0]||'⚔️'} ${esc(a.name)}</h3>
+  <div class="form2">
+   <div><label>Nome</label><input data-ab="name" value="${esc(a.name)}" ${dis}></div>
+   <div><label>Tipo</label><select data-ab="type" ${dis}>
+     ${Object.entries(ABILITY_TYPE).map(([v,l])=>`<option value="${v}" ${a.type===v?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div><label>Dano / cura (ex.: 2d6+3)</label><input data-ab="damage" value="${esc(a.damage)}" placeholder="vazio = sem dano" ${dis}></div>
+   <div><label>Bônus de ataque</label><input data-ab="atkBonus" type="number" value="${a.atkBonus}" ${dis}></div>
+   <div><label>Alcance</label><input data-ab="range" value="${esc(a.range)}" placeholder="1,5 m · 18 m · pessoal" ${dis}></div>
+   <div><label>Efeito / animação</label><select data-ab="effect" ${dis}>
+     ${EFFECTS.map(([v,l])=>`<option value="${v}" ${a.effect===v?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div><label>Usos / slots (0 = livre)</label><input data-ab="usesMax" type="number" min="0" value="${a.usesMax}" ${dis}></div>
+   <div><label>Usos restantes</label><input data-ab="usesLeft" type="number" min="0" value="${a.usesLeft}" ${dis}></div>
+  </div>
+  <label>Descrição</label><textarea data-ab="desc" rows="2" ${dis}>${esc(a.desc)}</textarea>
+  ${mine?`<div class="use-row">
+    <button class="primary" data-useab="${a.id}" ${a.usesMax&&a.usesLeft<=0?'disabled':''}>▶ Usar ${esc(a.name)}</button>
+    <button class="danger" data-delab="${a.id}">Excluir</button></div>`:''}
+ </div>`}
+function saveSheet(t,silent){
+ if(!canControl(t)){denyControl(t);return false}
+ const val=id=>$('#'+id)?.value;
+ // valida danos antes de gravar
+ const cards=$$('#abilityList [data-abcard]');
+ for(const card of cards){
+  const dmg=card.querySelector('[data-ab="damage"]').value.trim();
+  if(!validDamage(dmg)){toast(`🎲 Dano inválido: "${dmg}". Use o formato 2d6+3.`);return false}}
+ t.name=(val('sName')||'').trim()||t.name;
+ t.cls=val('sClass');t.race=val('sRace');
+ t.level=clamp(+val('sLevel')||1,1,20);t.ca=clamp(+val('sCa')||12,1,30);
+ t.maxhp=clamp(+val('sMaxhp')||10,1,999);t.hp=clamp(+val('sHp')||0,0,t.maxhp);
+ t.speed=Math.max(0,+val('sSpeed')||9);t.notes=val('sNotes')||'';
+ ATTRS.forEach(([k])=>t.attrs[k]=clamp(+val('sAttr_'+k)||10,1,30));
+ t.dex=attrMod(t.attrs.des);
+ if(isMaster()){
+  t.side=val('sSide');t.kind=val('sKind');
+  const owner=val('sOwner');
+  if(owner!==undefined){t.ownerId=owner;
+   t.ownerName=owner==='mestre'?'Mestre':owner===''?'':(presence[owner]?.name||t.ownerName||'Jogador');
+   if(owner&&owner!=='mestre')t.kind='pc'}}
+ t.abilities=cards.map(card=>{
+  const get=f=>card.querySelector(`[data-ab="${f}"]`).value;
+  const usesMax=Math.max(0,+get('usesMax')||0);
+  return{id:card.dataset.abcard,name:get('name').trim()||'Sem nome',type:get('type'),
+   damage:get('damage').trim(),atkBonus:+get('atkBonus')||0,range:get('range').trim()||'1,5 m',
+   effect:get('effect'),usesMax,
+   usesLeft:usesMax?clamp(+get('usesLeft')||0,0,usesMax):0,desc:get('desc')}});
+ touch(t);normalizeToken(t);
+ publishToken(t);renderTokens();syncState();updateActionBar();
+ if(!silent){toast(`💾 Ficha de ${t.name} salva.`);renderSheet()}
+ return true}
+
+/* ================= sala em tempo real (MQTT público) =================
+   Permissões de mesa: o mestre publica o estado oficial; cada jogador só
+   publica o próprio personagem e as próprias ações. Quem recebe confere
+   o dono antes de aplicar. (Broker público: o código da sala é a chave —
+   é confiança de mesa, não segurança criptográfica.) */
 function setBadge(txt,ok){const b=$('#roomBadge');b.textContent=txt;b.classList.toggle('ok',!!ok)}
+function topic(suffix){return `mesaviva3/${roomCode}/${suffix}`}
+let snapshotT=null;
 function syncState(){saveLocal();
- if(mqttClient&&mqttClient.connected&&roomCode){
-  lastSyncTs=Date.now();
-  mqttClient.publish(`mesaviva2/${roomCode}/state`,
-   JSON.stringify({from:myId,ts:lastSyncTs,state}),{retain:true,qos:0})}}
-function publishEvent(ev){if(mqttClient&&mqttClient.connected&&roomCode)
- mqttClient.publish(`mesaviva2/${roomCode}/event`,JSON.stringify({from:myId,...ev}),{qos:0})}
+ if(!mqttClient||!mqttClient.connected||!roomCode||!isMaster())return;
+ clearTimeout(snapshotT);
+ snapshotT=setTimeout(()=>{lastSyncTs=Date.now();
+  mqttClient.publish(topic('state'),
+   JSON.stringify({from:myId,role,ts:lastSyncTs,state}),{retain:true,qos:0})},250)}
+function publishToken(t){
+ if(!mqttClient||!mqttClient.connected||!roomCode)return;
+ if(role==='player'&&t.ownerId===myId)
+  mqttClient.publish(topic('char/'+myId),
+   JSON.stringify({from:myId,role,ts:Date.now(),token:t}),{retain:true,qos:0});
+ publishEvent({kind:'token',token:t})}
+function publishEvent(ev){
+ if(!mqttClient||!mqttClient.connected||!roomCode)return;
+ mqttClient.publish(topic('event'),
+  JSON.stringify({from:myId,role,name:myName,eid:uid()+Date.now(),...ev}),{qos:0})}
+function publishPresence(){
+ if(!mqttClient||!mqttClient.connected||!roomCode)return;
+ presence[myId]={name:myName||(role==='master'?'Mestre':role==='projector'?'Projetor':'Jogador'),
+  role,ts:Date.now()};
+ mqttClient.publish(topic('presence/'+myId),
+  JSON.stringify({from:myId,...presence[myId]}),{retain:true,qos:0});
+ renderPresence()}
+function mergeToken(remote){
+ if(!remote||!remote.id)return false;
+ if((state.deletedIds||[]).includes(remote.id))return false;
+ normalizeToken(remote);
+ const i=state.tokens.findIndex(t=>t.id===remote.id);
+ if(i<0){state.tokens.push(remote);return true}
+ if((remote.updatedAt||0)>=(state.tokens[i].updatedAt||0)){
+  state.tokens[i]=remote;return true}
+ return false}
+function mergeState(remote,ts){
+ normalizeState(remote);
+ const oldScene=state.scene;
+ const localById=Object.fromEntries(state.tokens.map(t=>[t.id,t]));
+ const deleted=new Set([...(state.deletedIds||[]),...(remote.deletedIds||[])]);
+ const merged=[];
+ remote.tokens.forEach(rt=>{
+  if(deleted.has(rt.id))return;
+  const lt=localById[rt.id];
+  merged.push(lt&&(lt.updatedAt||0)>(rt.updatedAt||0)?lt:rt)});
+ state.tokens.forEach(lt=>{
+  if(deleted.has(lt.id))return;
+  if(!merged.some(t=>t.id===lt.id)&&((lt.updatedAt||0)>ts||lt.ownerId===myId))
+   merged.push(lt)});
+ state={...remote,tokens:merged,deletedIds:[...deleted].slice(-80),
+  log:state.log.length>=remote.log.length?state.log:remote.log};
+ if(state.scene!==oldScene)renderStaticMap();
+ if(selectedId&&!tok(selectedId))selectedId=null;
+ renderTokens();renderLog();renderPresence();updateActionBar();saveLocal()}
+function senderCanControl(msg,t){
+ return msg.role==='master'||(t&&t.ownerId===msg.from)}
 function connectRoom(){
  if(!roomCode){setBadge('demonstração local');return}
  setBadge('sala '+roomCode+' · conectando…');
  if(typeof mqtt==='undefined'){setBadge('sala '+roomCode+' · sem internet (local)');return}
  try{mqttClient=mqtt.connect('wss://broker.emqx.io:8084/mqtt',
-   {clientId:'mesaviva-'+myId,connectTimeout:6000,reconnectPeriod:4000});
+   {clientId:'mesaviva-'+myId+'-'+uid(),connectTimeout:6000,reconnectPeriod:4000,
+    will:{topic:topic('presence/'+myId),payload:'',retain:true,qos:0}});
  }catch(e){setBadge('sala '+roomCode+' · local');return}
  mqttClient.on('connect',()=>{setBadge('sala '+roomCode+' · conectado',true);
-  mqttClient.subscribe([`mesaviva2/${roomCode}/state`,`mesaviva2/${roomCode}/event`]);
-  if(role==='master')setTimeout(()=>{if(!gotRemoteState)syncState()},1600)});
+  mqttClient.subscribe([topic('state'),topic('event'),topic('char/+'),topic('presence/+')]);
+  publishPresence();
+  clearInterval(presenceTimer);
+  presenceTimer=setInterval(publishPresence,30000);
+  if(isMaster())setTimeout(()=>{if(!gotRemoteState)syncState()},1600);
+  if(role==='player')setTimeout(()=>{
+   const mine=myCharacter();
+   if(mine){publishToken(mine);selectToken(mine.id);
+    toast(`🟢 Seu personagem: ${mine.name}`)}
+   else if(!gotRemoteState||!myCharacter()){
+    toast('🧙 Crie sua ficha para entrar na mesa.');openAdd()}
+  },2600)});
  mqttClient.on('error',()=>setBadge('sala '+roomCode+' · local (sem conexão)'));
- mqttClient.on('message',(topic,payload)=>{
-  let msg;try{msg=JSON.parse(payload.toString())}catch(e){return}
+ mqttClient.on('message',(tp,payload)=>{
+  const txt=payload.toString();
+  if(tp.includes('/presence/')){
+   const id=tp.split('/').pop();
+   if(!txt){delete presence[id];renderPresence();return}
+   try{const m=JSON.parse(txt);presence[id]={name:m.name,role:m.role,ts:m.ts||Date.now()};
+    renderPresence()}catch(e){}
+   return}
+  let msg;try{msg=JSON.parse(txt)}catch(e){return}
   if(msg.from===myId)return;
-  if(topic.endsWith('/state')&&msg.state&&msg.ts>lastSyncTs){
-   lastSyncTs=msg.ts;gotRemoteState=true;const oldScene=state.scene;state=msg.state;
-   if(state.scene!==oldScene)renderStaticMap();
-   if(selectedId&&!tok(selectedId))selectedId=null;
-   renderTokens();renderLog();saveLocal()}
-  if(topic.endsWith('/event')){
-   if(msg.kind==='dice')showDice(msg.sides,msg.values,msg.total,msg.who,msg.label);
-   if(msg.kind==='attackFx'&&role==='projector'){const a=tok(msg.att),d=tok(msg.def);
-     if(a&&d){sfx.sword();fxLine(a,d)}}
-   if(msg.kind==='attackResult'&&role==='projector')doAttack(msg.att,msg.def,msg);
-   if(msg.kind==='heal'){const t=tok(msg.id);if(t)floatNum(t,'+'+msg.amt,'heal')}}})}
+  if(tp.endsWith('/state')&&msg.state&&msg.role==='master'&&msg.ts>lastSyncTs){
+   lastSyncTs=msg.ts;gotRemoteState=true;mergeState(msg.state,msg.ts);
+   if(role==='player'&&myCharacter()&&!selectedId)selectToken(myCharacter().id);
+   return}
+  if(tp.includes('/char/')&&msg.token){
+   // ficha retida: só aceita se o dono é quem publicou
+   if(msg.token.ownerId===msg.from&&msg.role==='player'){
+    if(mergeToken(msg.token)){renderTokens();saveLocal();renderPresence();
+     if(isMaster())syncState()}}
+   return}
+  if(!tp.endsWith('/event'))return;
+  if(msg.eid){if(seenEvents.has(msg.eid))return;seenEvents.add(msg.eid);
+   if(seenEvents.size>400)seenEvents.clear()}
+  const logRemote=()=>{if(msg.log)logMsg(msg.log)};
+  switch(msg.kind){
+   case 'dice':showDice(msg.sides,msg.values,msg.total,msg.who,msg.label);logRemote();break;
+   case 'token':{
+     const t=msg.token;if(!t)break;
+     const existing=tok(t.id);
+     const allowed=msg.role==='master'||t.ownerId===msg.from;
+     const steal=existing&&existing.ownerId&&existing.ownerId!==msg.from&&msg.role!=='master';
+     if(allowed&&!steal&&mergeToken(t)){renderTokens();saveLocal();
+      renderPresence();updateActionBar();if(isMaster())syncState()}
+     break}
+   case 'move':{const t=tok(msg.id);
+     if(t&&senderCanControl(msg,t)){t.x=msg.x;t.y=msg.y;
+      t.updatedAt=Math.max(t.updatedAt||0,msg.updatedAt||Date.now());
+      renderTokens();saveLocal();if(isMaster())syncState()}
+     break}
+   case 'remove':{const t=tok(msg.id);
+     if(t&&senderCanControl(msg,t)){removeTokenRemote(t);logRemote()}
+     break}
+   case 'scene':if(msg.role==='master'&&SCENE_LABEL[msg.scene]){
+     state.scene=msg.scene;renderStaticMap();buildPanels();logRemote();saveLocal()}
+     break;
+   case 'initiative':if(msg.role==='master'){
+     state.order=msg.order||[];state.turnIdx=msg.turnIdx;state.round=msg.round;
+     if(msg.inits)Object.entries(msg.inits).forEach(([id,v])=>{
+      const t=tok(id);if(t)t.init=v});
+     const cur=tok(state.order[state.turnIdx]);
+     if(cur)banner(`Vez de ${cur.name}`,`Rodada ${state.round}`,1700);
+     renderTokens();logRemote();saveLocal()}
+     break;
+   case 'abilitySelf':{const a=tok(msg.att);
+     if(a&&senderCanControl(msg,a)){const ab=a.abilities.find(x=>x.id===msg.abilityId);
+      if(ab){ab.usesLeft=msg.usesLeft;fxAbility(a,a,ab);renderTokens();saveLocal()}}
+     logRemote();break}
+   case 'abilityResult':{const a=tok(msg.att),d=tok(msg.def);
+     if(!a||!d||!senderCanControl(msg,a))break;
+     const ab=a.abilities.find(x=>x.id===msg.abilityId);
+     if(ab&&msg.usesLeft!==undefined)ab.usesLeft=msg.usesLeft;
+     if(msg.heal)d.hp=clamp(d.hp+msg.dmg,0,d.maxhp);
+     else if(msg.hit)d.hp=clamp(d.hp-msg.dmg,0,d.maxhp);
+     touch(d);doAbility(msg.att,msg.def,msg.abilityId,msg);
+     logRemote();saveLocal();if(isMaster())syncState();
+     break}
+  }})}
+function removeTokenRemote(t){
+ state.tokens=state.tokens.filter(x=>x.id!==t.id);
+ state.order=state.order.filter(id=>id!==t.id);
+ state.deletedIds=[...(state.deletedIds||[]),t.id].slice(-80);
+ if(selectedId===t.id)selectedId=null;
+ renderTokens();saveLocal();updateActionBar();
+ if(isMaster())syncState()}
 
 /* ================= entrada ================= */
 function enter(mode,code){
  role=mode;roomCode=(code||'').toUpperCase().trim();
+ myName=($('#myNameInput').value||'').trim()||myName||
+   (role==='master'?'Mestre':role==='projector'?'Projetor':'Jogador');
+ try{localStorage.setItem('mesaviva3-player-name',myName)}catch(e){}
  document.body.classList.toggle('proj',role==='projector');
  $('#home').style.display='none';$('#app').style.display='block';
- loadLocal();if(params.get('scene'))state.scene=params.get('scene');
- renderStaticMap();buildPanels();renderTokens();connectRoom();
+ const lastRoom=stored('mesaviva3-last-room');
+ if(roomCode&&lastRoom!==roomCode){
+  // sala nova: mestre semeia a mesa de demonstração; jogador/projetor esperam o estado oficial
+  state=isMaster()?demoState():{scene:'taverna',round:0,turnIdx:-1,order:[],log:[],deletedIds:[],tokens:[]};
+  try{localStorage.setItem('mesaviva3-last-room',roomCode)}catch(e){}
+ }else loadLocal();
+ normalizeState(state);
+ if(params.get('scene'))state.scene=params.get('scene');
+ if(role==='player'){const mine=myCharacter();if(mine)selectedId=mine.id}
+ renderStaticMap();buildPanels();renderTokens();connectRoom();updateActionBar();
  if(role==='projector')banner('📽️ Projetor pronto',
    roomCode?`Sala ${roomCode} — aguardando o mestre`:'Demonstração',2600);
- if(!localStorage.getItem('mesaviva2-tutorial')&&role!=='projector')
+ if(!localStorage.getItem('mesaviva3-tutorial')&&role!=='projector')
   setTimeout(()=>$('#tutorial').classList.add('show'),450)}
 function genCode(){const L='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
  return Array.from({length:5},()=>L[Math.floor(Math.random()*L.length)]).join('')}
 
 $('#heroDie').innerHTML=dieSVG(20,20);
+$('#myNameInput').value=myName;
 $('#btnDemo').onclick=()=>{audio();enter('master','')};
 $('#btnNewRoom').onclick=()=>{$('#roomInput').value=genCode();$('#roomInput').focus()};
 $$('.modes button').forEach(b=>b.onclick=()=>{
@@ -1189,7 +1808,7 @@ $('#roomInput').addEventListener('input',e=>e.target.value=e.target.value.toUppe
 /* barra de ações */
 $('#abDice').onclick=()=>openDrawer('drawerDice');
 $('#abAttack').onclick=()=>startTargeting();
-$('#abAdd').onclick=()=>openDrawer('drawerAdd');
+$('#abAdd').onclick=()=>openAdd();
 $('#abScene').onclick=()=>{buildPanels();openDrawer('drawerScene')};
 $('#abInit').onclick=()=>{renderInitList();openDrawer('drawerInit')};
 $('#abLog').onclick=()=>{buildPanels();openDrawer('drawerLog')};
@@ -1203,19 +1822,40 @@ $('#modPlus').onclick=()=>{diceMod=clamp(diceMod+1,-10,15);syncDiceUI()};
 $('#advBtn').onclick=()=>{advantage=!advantage;syncDiceUI()};
 $('#btnRollInit').onclick=rollInitiative;
 $('#btnNextTurn').onclick=nextTurn;
-$('#btnEndCombat').onclick=()=>{state.order=[];state.turnIdx=-1;state.round=0;
- banner('Combate encerrado','',1800);logMsg('Combate encerrado.');renderTokens();syncState()};
+$('#btnEndCombat').onclick=()=>{if(!isMaster()){toast('👑 Só o mestre encerra o combate.');return}
+ state.order=[];state.turnIdx=-1;state.round=0;
+ banner('Combate encerrado','',1800);logMsg('Combate encerrado.');
+ publishEvent({kind:'initiative',order:[],turnIdx:-1,round:0,log:'Combate encerrado.'});
+ renderTokens();syncState()};
 $('#btnAddChar').onclick=()=>{
  const cls=$('#fClass').value;
- addToken({name:$('#fName').value.trim()||CLASS_LABEL[cls],cls,race:$('#fRace').value,
+ const abName=$('#fAbName').value.trim(),abDamage=$('#fAbDamage').value.trim();
+ if(!validDamage(abDamage)){toast(`🎲 Dano inválido: "${abDamage}". Use o formato 2d6+3.`);return}
+ if(role==='player'&&myCharacter()){toast('Você já tem um personagem nesta sala.');openSheet(myCharacter().id);return}
+ const firstAbility=abName?[ab(abName,$('#fAbType').value,abDamage,
+   +$('#fAbAtk').value||0,$('#fAbRange').value.trim()||'1,5 m',
+   $('#fAbEffect').value,Math.max(0,+$('#fAbUses').value||0),
+   $('#fAbDesc').value.trim())]:[];
+ let kind,side,ownerId,ownerName;
+ if(role==='player'){kind='pc';side='hero';ownerId=myId;ownerName=myName||'Jogador'}
+ else{kind=$('#fKind').value;side=$('#fSide').value;
+  ownerId=kind==='pc'?'':'mestre';ownerName=kind==='pc'?'':'Mestre'}
+ const t=addToken({name:$('#fName').value.trim()||CLASS_LABEL[cls],cls,race:$('#fRace').value,
   hp:clamp(+$('#fHp').value||10,1,999),ca:clamp(+$('#fCa').value||12,1,30),
-  level:clamp(+$('#fLevel').value||1,1,20),side:$('#fSide').value,
-  weapon:$('#fWeapon').value.trim()||'Ataque',dmg:+$('#fDmg').value,
-  atk:+$('#fAtk').value||0,dmgMod:+$('#fDmgMod').value||0,dex:2});
- $('#fName').value=''};
-$('#btnResetDemo').onclick=()=>{state=demoState();selectedId=null;targeting=false;
+  level:clamp(+$('#fLevel').value||1,1,20),side,kind,ownerId,ownerName,
+  abilities:firstAbility,dex:2,
+  attrs:{for:12,des:14,con:12,int:12,sab:12,car:12}});
+ $('#fName').value='';
+ setTimeout(()=>openSheet(t.id),350)};
+$('#btnResetDemo').onclick=()=>{
+ if(!isMaster()){toast('👑 Só o mestre restaura a mesa.');return}
+ const playerChars=roomCode?state.tokens.filter(t=>t.ownerId&&t.ownerId!=='mestre'):[];
+ const fresh=demoState();fresh.tokens=[...fresh.tokens,...playerChars];
+ fresh.deletedIds=state.deletedIds||[];state=fresh;
+ selectedId=null;targeting=false;pendingAbility=null;
  renderStaticMap();buildPanels();renderTokens();closeDrawers();
- banner('Mesa restaurada','Grupo de demonstração de volta',2000);syncState()};
+ banner('Mesa restaurada',playerChars.length?'Monstros/NPCs restaurados; fichas dos jogadores mantidas':'Grupo de demonstração de volta',2200);
+ logMsg('Mesa restaurada pelo mestre.');syncState()};
 $('#pdfInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
  $('#pdfBox').innerHTML=`<p class="hint">📖 ${esc(f.name)}</p>
   <iframe src="${URL.createObjectURL(f)}" style="width:100%;height:52vh;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>`;
@@ -1224,9 +1864,11 @@ $('#btnSound').onclick=()=>{soundOn=!soundOn;$('#btnSound').textContent=soundOn?
  toast(soundOn?'Som ligado':'Som desligado')};
 $('#btnHelp').onclick=()=>$('#tutorial').classList.add('show');
 $('#btnTutorialOk').onclick=()=>{$('#tutorial').classList.remove('show');
- try{localStorage.setItem('mesaviva2-tutorial','1')}catch(e){}};
+ try{localStorage.setItem('mesaviva3-tutorial','1')}catch(e){}};
 $('#btnHome').onclick=()=>{saveLocal();
- if(mqttClient){try{mqttClient.end(true)}catch(e){}mqttClient=null}
+ if(mqttClient){try{mqttClient.publish(topic('presence/'+myId),'',{retain:true});
+  mqttClient.end(true)}catch(e){}mqttClient=null}
+ presence={};gotRemoteState=false;lastSyncTs=0;clearInterval(presenceTimer);
  $('#app').style.display='none';$('#home').style.display='flex';
  document.body.classList.remove('proj');closeDrawers();endTargeting()};
 $('#stage').addEventListener('pointerdown',e=>{
@@ -1236,15 +1878,18 @@ $('#stage').addEventListener('pointerdown',e=>{
 /* parâmetros: ?mode=projector (APK) · ?demo=1 · ?scene=masmorra */
 const params=new URLSearchParams(location.search);
 if(params.get('scene')&&SCENE_LABEL[params.get('scene')])state.scene=params.get('scene');
-if(params.get('demo')==='1'){try{localStorage.setItem('mesaviva2-tutorial','1')}catch(e){}
+if(params.get('demo')==='1'){try{localStorage.setItem('mesaviva3-tutorial','1')}catch(e){}
  enter(params.get('mode')||'master',params.get('room')||'')}
 else if(params.get('mode')==='projector'){
  $('#roomInput').placeholder='CÓDIGO DA SALA';
  document.querySelector('[data-mode="projector"]').classList.add('primary')}
 
 /* ganchos de teste (console) */
-window.MV={rollDie,dieSVG,portrait,drawScene,demoState,
- get state(){return state},enter,rollDice,doAttack,rollInitiative,nextTurn,addToken,selectToken};
+window.MV={rollDie,dieSVG,portrait,drawScene,demoState,parseDamage,rollDamage,validDamage,
+ rangeMeters,distMeters,normalizeState,normalizeToken,canControl,myCharacter,
+ get state(){return state},get role(){return role},get myId(){return myId},
+ setRoleForTest(r,name){role=r;if(name)myName=name;updateActionBar();renderTokens()},
+ enter,rollDice,doAttack,doAbility,startAbility,rollInitiative,nextTurn,addToken,selectToken,openSheet};
 </script>
 </body>
 </html>
