@@ -1,6 +1,6 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.mesaviva.app">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.mesaviva.app" android:versionCode="2" android:versionName="0.2">
 <uses-permission android:name="android.permission.INTERNET"/>
-<application android:label="Mesa Viva" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" android:usesCleartextTraffic="true">
+<application android:label="Mesa Viva" android:icon="@drawable/ic_launcher" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" android:usesCleartextTraffic="true">
 <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape" android:configChanges="orientation|screenSize|keyboardHidden">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 </activity></application></manifest>
